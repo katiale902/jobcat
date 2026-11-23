@@ -10,6 +10,7 @@ from .database import database
 
 MAX_FEED_BYTES = 2 * 1024 * 1024
 FETCH_TIMEOUT_SECONDS = 15
+REMOTEOK_API_URL = "https://remoteok.com/api"
 
 
 class JobcatError(Exception):
@@ -45,9 +46,12 @@ def add_job(
     experience: str = "",
     employment_type: str = "",
     source: str = "manual",
+    source_url: str = "",
     external_id: str | None = None,
 ) -> tuple[int, bool]:
     validate_web_url(url)
+    if source_url:
+        validate_web_url(source_url)
     with database() as conn:
         existing = conn.execute(
             "SELECT id FROM jobs WHERE url = ? OR (source = ? AND external_id = ?)",
@@ -57,11 +61,11 @@ def add_job(
             return int(existing["id"]), False
         cursor = conn.execute(
             """INSERT INTO jobs
-               (source, external_id, title, company, url, description, location,
-                remote, country, experience, employment_type)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               (source, source_url, external_id, title, company, url, description,
+                location, remote, country, experience, employment_type)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
-                source, external_id, title.strip(), company.strip(), url,
+                source, source_url, external_id, title.strip(), company.strip(), url,
                 description, location, int(remote), country, experience,
                 employment_type,
             ),
@@ -90,6 +94,8 @@ def delete_job(job_id: int) -> None:
 
 
 def add_source(url: str) -> None:
+    if url.strip().lower() == "remoteok":
+        url = REMOTEOK_API_URL
     validate_web_url(url, require_https=True)
     with database() as conn:
         conn.execute("INSERT OR IGNORE INTO sources (url) VALUES (?)", (url,))
@@ -128,8 +134,13 @@ def _feed_value(record: dict, *keys: str, default: str = "") -> str:
 
 
 def _normalize_record(record: dict, source_url: str) -> dict | None:
-    url = _feed_value(record, "url", "application_url", "job_url")
-    title = _feed_value(record, "title", "job_title")
+    listing_url = _feed_value(record, "url", "job_url", "listing_url", "source_url")
+    application_url = _feed_value(record, "application_url", "apply_url")
+    is_remoteok = source_url == REMOTEOK_API_URL
+    if is_remoteok and not application_url:
+        return None
+    url = application_url or listing_url
+    title = _feed_value(record, "title", "job_title", "position")
     company = _feed_value(record, "company", "company_name", "employer")
     if not (url and title and company):
         return None
@@ -143,18 +154,21 @@ def _normalize_record(record: dict, source_url: str) -> dict | None:
     )
     location = _feed_value(record, "location", "candidate_required_location")
     country = _feed_value(record, "country", "eligible_countries", default=location)
+    raw_id = record.get("id", record.get("job_id"))
+    external_id = str(raw_id).strip() if isinstance(raw_id, (str, int)) else ""
     return {
         "title": title,
         "company": company,
         "url": url,
         "description": _feed_value(record, "description", "job_description"),
         "location": location,
-        "remote": remote or "remote" in location.lower(),
+        "remote": remote or is_remoteok or "remote" in location.lower(),
         "country": country,
         "experience": _feed_value(record, "experience", "experience_level"),
-        "employment_type": _feed_value(record, "employment_type", "job_type"),
+        "employment_type": _feed_value(record, "employment_type", "job_type", "type"),
         "source": source_url,
-        "external_id": _feed_value(record, "id", "job_id") or None,
+        "source_url": listing_url or (url if is_remoteok else ""),
+        "external_id": external_id or None,
     }
 
 
@@ -198,8 +212,9 @@ def search_jobs(
         source_rows = list(conn.execute("SELECT url FROM sources ORDER BY id"))
     if not source_rows:
         raise JobcatError(
-            "No job sources configured. Add a public, authorized HTTPS JSON feed with "
-            "'jobcat sources add <url>'; Jobcat does not scrape job sites."
+            "No job sources configured. Add the Remote OK public API with "
+            "'jobcat sources add remoteok' or configure an authorized HTTPS JSON feed. "
+            "Jobcat does not scrape job sites."
         )
 
     for source_row in source_rows:

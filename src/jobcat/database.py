@@ -12,6 +12,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
     id INTEGER PRIMARY KEY,
     source TEXT NOT NULL DEFAULT 'manual',
+    source_url TEXT NOT NULL DEFAULT '',
     external_id TEXT,
     title TEXT NOT NULL,
     company TEXT NOT NULL,
@@ -65,6 +66,11 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     connection.executescript(SCHEMA)
+    job_columns = {
+        row["name"] for row in connection.execute("PRAGMA table_info(jobs)")
+    }
+    if "source_url" not in job_columns:
+        connection.execute("ALTER TABLE jobs ADD COLUMN source_url TEXT NOT NULL DEFAULT ''")
     return connection
 
 

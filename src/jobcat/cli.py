@@ -15,6 +15,7 @@ from .cover_letter import generate_cover_letter
 from .database import database
 from .jobs import (
     JobcatError,
+    REMOTEOK_API_URL,
     add_job,
     add_source,
     delete_job,
@@ -33,9 +34,18 @@ from .tracker import (
 )
 
 
+def _source_name(source: str) -> str:
+    if source == REMOTEOK_API_URL:
+        return "Remote OK (https://remoteok.com)"
+    return source
+
+
 def _show_job(job: object) -> None:
     print(f"Job {job['id']}: {job['title']} - {job['company']}")
-    print(f"  Application: {job['url']}")
+    print(f"  Application URL: {job['url']}")
+    print(f"  Source attribution: {_source_name(job['source'])}")
+    if job["source_url"]:
+        print(f"  Source listing: {job['source_url']}")
     print(f"  Location: {job['location'] or 'not specified'}")
     print(f"  Remote: {'yes' if job['remote'] else 'not specified'}")
     if job["country"]:
@@ -54,7 +64,11 @@ def _show_jobs(jobs: list) -> None:
         print("No matching jobs.")
         return
     for job in jobs:
-        print(f"{job['id']}\t{job['title']}\t{job['company']}\t{job['url']}")
+        print(
+            f"{job['id']}\t{job['title']}\t{job['company']}\t"
+            f"{job['url']}\t{job['source_url'] or job['source']}\t"
+            f"via {_source_name(job['source'])}"
+        )
 
 
 def _show_match(job: object, result: object) -> None:
@@ -86,7 +100,10 @@ def _answer_pairs(raw_answers: list[str]) -> dict[str, str]:
 def _print_application(job: object, application: object, answers: dict[str, str]) -> None:
     print(f"Employer: {job['company']}")
     print(f"Job title: {job['title']}")
-    print(f"Official application URL: {job['url']}")
+    print(f"Application URL: {job['url']}")
+    print(f"Source attribution: {_source_name(job['source'])}")
+    if job["source_url"]:
+        print(f"Source listing: {job['source_url']}")
     print(f"Draft status: {application['status']}")
     print("\n--- Tailored resume draft (based only on your imported resume) ---")
     print(application["tailored_resume"])
@@ -333,8 +350,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
     source_parser = commands.add_parser("sources", help="manage authorized JSON job feeds")
     source_commands = source_parser.add_subparsers(dest="sources_action", required=True)
-    source_add = source_commands.add_parser("add", help="add a public HTTPS JSON feed")
-    source_add.add_argument("url")
+    source_add = source_commands.add_parser(
+        "add", help="add the Remote OK public API or an authorized HTTPS JSON feed"
+    )
+    source_add.add_argument("url", help="'remoteok' or a public HTTPS JSON feed URL")
     source_add.set_defaults(handler=_sources)
     source_list = source_commands.add_parser("list", help="list configured feeds")
     source_list.set_defaults(handler=_sources)

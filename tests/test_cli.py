@@ -88,6 +88,43 @@ def test_search_imports_deduplicates_and_filters_authorized_feed(
     assert capsys.readouterr().out.count("Python Engineer") == 1
 
 
+def test_remoteok_api_adapter_preserves_real_links_and_source_credit(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setenv("JOBCAT_HOME", str(tmp_path / "jobcat-home"))
+    assert main(["sources", "add", "remoteok"]) == 0
+    capsys.readouterr()
+    payload = [
+        {"legal": "API terms and source-credit notice"},
+        {
+            "id": 12345,
+            "position": "Remote Python Engineer",
+            "company": "Example Co",
+            "description": "Build Python services.",
+            "location": "Worldwide",
+            "apply_url": "https://employer.example/apply/12345",
+            "url": "https://remoteok.com/remote-jobs/python-engineer-example",
+        },
+        {
+            "id": 12346,
+            "position": "Listing without an application URL",
+            "company": "Other Co",
+            "url": "https://remoteok.com/remote-jobs/no-apply-link",
+        },
+    ]
+    monkeypatch.setattr(job_service, "_fetch_json", lambda _url: payload)
+
+    assert main(["search", "python", "--remote"]) == 0
+    assert "https://employer.example/apply/12345" in capsys.readouterr().out
+    assert main(["jobs", "show", "1"]) == 0
+    output = capsys.readouterr().out
+    assert "Source attribution: Remote OK" in output
+    assert "https://remoteok.com/remote-jobs/python-engineer-example" in output
+    assert main(["jobs", "list"]) == 0
+    output = capsys.readouterr().out
+    assert "Listing without an application URL" not in output
+
+
 def test_preparing_draft_does_not_change_original_resume(prepared_job, tmp_path, capsys):
     job_id, resume_id = prepared_job
     original = "Ada Example\n\nExperience\n- Built Python services with SQL.\n- Led a product team.\n"

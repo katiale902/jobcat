@@ -86,15 +86,22 @@ Jobcat does not scrape websites. Add only a public API or JSON feed you are
 authorized to use:
 
 ```console
-jobcat sources add https://jobs.example.org/public-feed.json
+jobcat sources add remoteok
 jobcat search "engineer" --remote --country Canada --experience mid \
   --employment-type full-time
 jobcat sources list
 ```
 
-A feed must return either a JSON list or an object containing a `jobs` list.
+A built-in Remote OK public API adapter imports real current listings without
+an API key. Jobcat keeps the API-provided apply URL distinct from the Remote OK
+listing URL and displays the source attribution with each saved job. Follow
+Remote OK's API terms, which require a link back to its listing and source
+credit; verify the destination before applying.
+
+You can also configure another authorized feed. It must return either a JSON
+list or an object containing a `jobs` list.
 Each item should include `title`, `company` (or `company_name`), and the
-employer's official `url` (or `application_url`). Optional fields include
+application `url`, `application_url`, or `apply_url`. Optional fields include
 `id`, `description`, `location`, `remote`, `country`,
 `experience`/`experience_level`, and
 `employment_type`/`job_type`. New jobs are deduplicated by official URL and,

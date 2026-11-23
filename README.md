@@ -1,2 +1,179 @@
-# jobcat
-A personal assistant that discovers remote opportunities, prepares tailored applications and keeps your job search organized.
+# 🐈 Jobcat
+
+**Find jobs. Prepare. Get hired.**
+
+Jobcat is a local-first command-line assistant for organizing a job search,
+comparing saved roles with your real experience, and preparing application
+drafts. The little cat helps keep your search tidy; **you stay in control of
+every application.**
+
+> Jobcat never submits an application. You review and approve each draft, then
+> submit it yourself on the employer's official website.
+
+## Features
+
+- Save jobs manually or import jobs from user-configured public/authorized
+  JSON feeds; filter by keywords, remote availability, country, experience,
+  and employment type.
+- Compare a job description with an imported text resume using a transparent,
+  estimate-only keyword score.
+- Create editable resume and cover-letter drafts using only information from
+  the job listing and your own resume.
+- Store drafts, follow-ups, interviews, rejections, and user-confirmed
+  submissions in a local SQLite database.
+- Review the employer, official application link, resume, cover letter, and
+  any answers before approving a draft.
+
+Jobcat does not scrape job boards, use paid AI, invent qualifications, or
+submit applications automatically.
+
+## Install
+
+Requires Python 3.11 or newer.
+
+```console
+python -m pip install .
+jobcat setup
+```
+
+For development and tests:
+
+```console
+python -m pip install -e '.[test]'
+pytest
+```
+
+By default, Jobcat stores its SQLite database and private records in
+`~/.jobcat/`. Set `JOBCAT_HOME` to use another local directory (useful for
+backups or a separate profile). This directory can contain sensitive
+information and should not be shared.
+
+## Quick start
+
+```console
+# Save a job using its official application link
+jobcat jobs add --title "Python Engineer" --company "Example Co" \
+  --url "https://employer.example/jobs/123" --description "Python, SQL, APIs" \
+  --remote --country Canada --experience mid --employment-type full-time
+
+# Import a UTF-8 plain-text resume. The source file is never modified.
+jobcat resume import ./my-resume.txt
+
+# Compare, prepare, and inspect drafts (all local)
+jobcat match 1
+jobcat prepare 1 --answer "Why this role?=Add your own truthful answer"
+jobcat review 1
+
+# After review displays all materials, explicitly approve by typing APPROVE.
+# Then open the employer page and submit manually:
+jobcat apply 1
+
+# Track outcomes and follow-ups
+jobcat track update 1 --status interview --follow-up-date 2026-12-01
+jobcat track list
+jobcat stats
+```
+
+`jobcat review` approval is not submission. `jobcat apply` requires an approved
+draft, asks before opening the official URL, and records a submission only
+after you type `SUBMITTED` to confirm that you submitted it yourself.
+Alternatively, `jobcat track confirm-submitted <job-id>` records a submission
+only after the same explicit confirmation and only for an approved draft.
+
+### Job feeds
+
+Jobcat does not scrape websites. Add only a public API or JSON feed you are
+authorized to use:
+
+```console
+jobcat sources add https://jobs.example.org/public-feed.json
+jobcat search "engineer" --remote --country Canada --experience mid \
+  --employment-type full-time
+jobcat sources list
+```
+
+A feed must return either a JSON list or an object containing a `jobs` list.
+Each item should include `title`, `company` (or `company_name`), and the
+employer's official `url` (or `application_url`). Optional fields include
+`id`, `description`, `location`, `remote`, `country`,
+`experience`/`experience_level`, and
+`employment_type`/`job_type`. New jobs are deduplicated by official URL and,
+when present, source plus external ID. No feed is configured by default;
+`jobcat search` explains how to add one. Feed access and any applicable API
+credentials or terms are the user's responsibility.
+
+### Draft editing
+
+`jobcat prepare <job-id> --export-dir ./private-drafts` writes resume and
+cover-letter drafts without overwriting existing files. Edit them locally,
+then save the edits back into Jobcat:
+
+```console
+jobcat prepare 1 --resume-draft ./private-drafts/jobcat-1-resume.txt \
+  --cover-letter-draft ./private-drafts/jobcat-1-cover-letter.txt
+```
+
+Application answers are supplied by you with one or more
+`--answer "question=answer"` options. Jobcat does not fabricate answers.
+
+## Useful commands
+
+Run `jobcat --help` or `<command> --help` for full options.
+
+| Command | Purpose |
+| --- | --- |
+| `setup` | Initialize the local database |
+| `search [query]` | Fetch configured feeds and filter jobs |
+| `jobs add/list/show/delete` | Manage saved job listings |
+| `match <job-id>` | Explain keyword overlap and gaps against a resume |
+| `resume import/list/show/draft` | Manage local resumes and tailored drafts |
+| `cover-letter <job-id>` | Generate a review-required letter draft |
+| `prepare <job-id>` | Save/edit a complete application draft |
+| `review <job-id>` | Display all materials and require explicit approval |
+| `apply <job-id>` | Open an approved listing for manual submission |
+| `track list/show/update/delete` | Track status, notes, and follow-up dates |
+| `track confirm-submitted <job-id>` | Confirm a submission you completed |
+| `stats` | Summarize local records |
+
+## Matching limitations
+
+The score is an **estimate**: the percentage of distinct terms extracted from
+the job title and description that also occur in the resume. Matching terms,
+missing terms, and relevant resume lines are shown for transparency. A missing
+term is not proof that you lack a qualification, and the score is not a hiring
+prediction. Review the job's actual requirements yourself.
+
+Resume import currently accepts UTF-8 plain-text files only (up to 1 MiB).
+Generated materials are local templates, not legal or career advice. Always
+review and edit them for accuracy before use.
+
+## Privacy and security
+
+- Resume text, application drafts, job records, and tracking data stay in the
+  local SQLite database unless you choose to copy/export them.
+- Jobcat makes network requests only to feeds you configure; it does not send
+  resumes or application materials to feed providers or AI services.
+- No AI service, credentials, employer passwords, or browser cookies are used
+  or stored.
+- Database files, local resume directories, and exported draft files are
+  excluded from Git by default. Keep backups private.
+- Applications are never automatically submitted, and the tool does not
+  bypass CAPTCHAs, logins, or anti-bot protections.
+
+## Roadmap
+
+- More documented public API adapters and flexible authorized-feed mappings.
+- Additional resume formats and user-controlled editing workflows.
+- Optional integrations only if privacy, consent, and explicit human approval
+  remain enforced.
+
+These are ideas, not implemented features.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and project principles.
+All contributors are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

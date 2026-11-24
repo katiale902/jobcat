@@ -1,0 +1,295 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ career.title }}{% endblock %}
+
+{% block content %}
+
+<section class="pathway-header">
+
+    <a
+        class="pathway-back"
+        href="{{ url_for('discovery.dashboard') }}"
+    >
+        ← Career Discovery
+    </a>
+
+    <p class="eyebrow">{{ career.category }}</p>
+
+    <h1>{{ career.title }}</h1>
+
+    <p class="pathway-description">
+        {{ career.description }}
+    </p>
+
+    <span class="discovery-classification
+                 pathway-{{ career.classification }}">
+
+        {{ career.classification_label }}
+
+    </span>
+
+</section>
+
+
+<!-- EVIDENCE SUMMARY -->
+
+<section class="discovery-summary">
+
+    <article class="card discovery-metric">
+
+        <small>CONFIRMED CORE SKILLS</small>
+
+        <strong>
+            {{ career.core_summary.confirmed }}
+            / {{ career.core_summary.total }}
+        </strong>
+
+        <span>User-confirmed connections</span>
+
+    </article>
+
+    <article class="card discovery-metric">
+
+        <small>DETECTED CORE SKILLS</small>
+
+        <strong>
+            {{ career.core_summary.evidenced }}
+            / {{ career.core_summary.total }}
+        </strong>
+
+        <span>Confirmed and unreviewed</span>
+
+    </article>
+
+    <article class="card discovery-metric">
+
+        <small>CORE EVIDENCE GAPS</small>
+
+        <strong>
+            {{ career.core_summary.not_evidenced }}
+        </strong>
+
+        <span>Experience to document or develop</span>
+
+    </article>
+
+    <article class="card discovery-metric">
+
+        <small>SUPPORTING CONNECTIONS</small>
+
+        <strong>
+            {{ career.supporting_summary.evidenced }}
+            / {{ career.supporting_summary.total }}
+        </strong>
+
+        <span>Additional skill evidence</span>
+
+    </article>
+
+</section>
+
+
+<!-- CORE SKILLS -->
+
+<section class="section">
+
+    <p class="eyebrow">PROFESSIONAL FOUNDATION</p>
+
+    <h2>Core skill connections</h2>
+
+    <p class="muted">
+        Explore the supporting evidence behind
+        each detected capability.
+    </p>
+
+    <div class="pathway-skill-list">
+
+        {% for skill in career.core_skills %}
+
+            {% include "pathway_skill.html" %}
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- SUPPORTING SKILLS -->
+
+<section class="section">
+
+    <p class="eyebrow">ADDITIONAL CAPABILITIES</p>
+
+    <h2>Supporting skill connections</h2>
+
+    <div class="pathway-skill-list">
+
+        {% for skill in career.supporting_skills %}
+
+            {% include "pathway_skill.html" %}
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- DEVELOPMENT ROADMAP -->
+
+<section class="section">
+
+    <p class="eyebrow">YOUR NEXT CHAPTER</p>
+
+    <h2>Development roadmap</h2>
+
+    <p class="muted">
+        A suggested sequence for exploring this
+        career, not a guaranteed qualification plan.
+    </p>
+
+    <div class="card pathway-roadmap">
+
+        {% for step in career.development_plan %}
+
+            <article class="pathway-step">
+
+                <div class="pathway-step-number">
+
+                    {{ "%02d"|format(loop.index) }}
+
+                </div>
+
+                <div class="pathway-step-content">
+
+                    <small>{{ step.type|capitalize }}</small>
+
+                    {% if step.skill %}
+
+                        <h3>{{ step.skill }}</h3>
+
+                    {% endif %}
+
+                    <p>{{ step.action }}</p>
+
+                    {% if step.type in ["review", "clarification"] %}
+
+                        <a href="{{ url_for('career_dna') }}">
+                            Open Career DNA
+                        </a>
+
+                    {% elif step.type == "development" %}
+
+                        <a href="{{ url_for('evidence_vault') }}">
+                            Open Evidence Vault
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- PORTFOLIO PROJECT -->
+
+<section class="card pathway-project">
+
+    <div class="pathway-project-icon"
+         aria-hidden="true">
+        ◈
+    </div>
+
+    <p class="eyebrow">PROOF OF SKILL</p>
+
+    <h2>Build something that demonstrates your ability.</h2>
+
+    <p>{{ career.portfolio_project }}</p>
+
+    <small class="muted">
+        Use fictional or authorized data.
+        Describe completed work accurately and
+        distinguish portfolio projects from
+        professional employment.
+    </small>
+
+</section>
+
+
+<!-- SEARCH STRATEGY -->
+
+<section class="section">
+
+    <p class="eyebrow">EXPAND YOUR SEARCH</p>
+
+    <h2>Job titles worth exploring</h2>
+
+    <div class="card pathway-search-titles">
+
+        {% for title in career.search_titles %}
+
+            <div class="pathway-search-title">
+
+                <span>{{ title }}</span>
+
+                <span aria-hidden="true">↗</span>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <p class="muted">
+
+        These are suggested search terms, not
+        verified vacancies or interchangeable
+        professional qualifications.
+
+    </p>
+
+    <a
+        class="button secondary"
+        href="{{ url_for('jobs') }}"
+    >
+        Open opportunities
+    </a>
+
+</section>
+
+
+<!-- QUALIFICATION LIMITATIONS -->
+
+<section class="card discovery-methodology">
+
+    <h3>Before pursuing this pathway</h3>
+
+    <p>
+        Jobcat has not independently verified your
+        professional qualifications or current
+        employer requirements.
+    </p>
+
+    <p>
+        Review actual vacancies, educational
+        requirements, professional licenses,
+        experience expectations and compensation
+        before committing to a career transition.
+    </p>
+
+    <p>
+        Evidence coverage is not a prediction
+        of employability or hiring success.
+    </p>
+
+</section>
+
+{% endblock %}

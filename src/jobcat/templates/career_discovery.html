@@ -1,0 +1,396 @@
+
+{% extends "base.html" %}
+
+{% block title %}Career Discovery{% endblock %}
+
+{% block content %}
+
+<section class="discovery-header">
+
+    <div>
+        <p class="eyebrow">CAREER INTELLIGENCE</p>
+
+        <h1>Beyond your job title.</h1>
+
+        <p class="muted">
+            Discover professional possibilities hidden
+            inside your experience.
+        </p>
+    </div>
+
+    <div class="discovery-emblem" aria-hidden="true">
+        ✳
+    </div>
+
+</section>
+
+
+{% if not enabled %}
+
+<section class="card discovery-activation">
+
+    <div class="discovery-activation-symbol">
+        ✳
+    </div>
+
+    <p class="eyebrow">A DIFFERENT KIND OF JOB SEARCH</p>
+
+    <h2>Your experience is not a straight line.</h2>
+
+    <p>
+        Career Discovery connects your professional
+        experience, imported resume and Evidence Vault
+        to alternative career pathways.
+    </p>
+
+    <div class="discovery-feature-list">
+
+        <div>
+            <strong>Discover</strong>
+            <p>Explore unfamiliar professional pathways.</p>
+        </div>
+
+        <div>
+            <strong>Understand</strong>
+            <p>See the evidence behind each connection.</p>
+        </div>
+
+        <div>
+            <strong>Develop</strong>
+            <p>Identify skills worth documenting or developing.</p>
+        </div>
+
+    </div>
+
+    <form
+        method="post"
+        action="{{ url_for('discovery.settings') }}"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf }}"
+        >
+
+        <button
+            type="submit"
+            name="enabled"
+            value="1"
+        >
+            Enable Career Discovery
+        </button>
+
+    </form>
+
+    <small class="muted">
+        Analysis runs within your Jobcat environment.
+        No external AI service is required.
+        You can disable this feature at any time.
+    </small>
+
+</section>
+
+{% else %}
+
+
+<!-- DISCOVERY SUMMARY -->
+
+<section class="discovery-summary">
+
+    <article class="card discovery-metric">
+
+        <small>CAREER CATALOG</small>
+
+        <strong>
+            {{ discovery.summary.total_careers }}
+        </strong>
+
+        <span>Available pathways</span>
+
+    </article>
+
+    <article class="card discovery-metric">
+
+        <small>PROFESSIONAL CONNECTIONS</small>
+
+        <strong>
+            {{ discovery.summary.connected_careers }}
+        </strong>
+
+        <span>Pathways with supporting evidence</span>
+
+    </article>
+
+    <article class="card discovery-metric">
+
+        <small>CONFIRMED CONNECTIONS</small>
+
+        <strong>
+            {{ discovery.summary.confirmed_connections }}
+        </strong>
+
+        <span>Pathways with confirmed core skills</span>
+
+    </article>
+
+    <article class="card discovery-metric">
+
+        <small>PROFESSIONAL SOURCES</small>
+
+        <strong>{{ discovery.source_count }}</strong>
+
+        <span>Sources included in analysis</span>
+
+    </article>
+
+</section>
+
+
+<!-- SEARCH AND FILTERS -->
+
+<section class="card discovery-filters">
+
+    <form
+        method="get"
+        action="{{ url_for('discovery.dashboard') }}"
+    >
+
+        <div class="discovery-filter-fields">
+
+            <label>
+
+                Search pathways
+
+                <input
+                    type="search"
+                    name="q"
+                    maxlength="200"
+                    value="{{ discovery.filters.query }}"
+                    placeholder="Career, industry or skill..."
+                >
+
+            </label>
+
+            <label>
+
+                Professional domain
+
+                <select name="category">
+
+                    <option value="">
+                        All domains
+                    </option>
+
+                    {% for category in discovery.categories %}
+
+                        <option
+                            value="{{ category }}"
+                            {% if category == discovery.filters.category %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ category }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </label>
+
+        </div>
+
+        <div class="discovery-filter-footer">
+
+            <label class="discovery-checkbox">
+
+                <input
+                    type="checkbox"
+                    name="include_limited"
+                    value="1"
+                    {% if discovery.filters.include_limited %}
+                        checked
+                    {% endif %}
+                >
+
+                Include pathways with limited evidence
+
+            </label>
+
+            <div class="actions">
+
+                <a
+                    class="button secondary"
+                    href="{{ url_for('discovery.dashboard') }}"
+                >
+                    Reset
+                </a>
+
+                <button type="submit">
+                    Explore pathways
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- CAREER RESULTS -->
+
+<section class="section">
+
+    <div class="discovery-section-heading">
+
+        <div>
+
+            <p class="eyebrow">
+                PROFESSIONAL POSSIBILITIES
+            </p>
+
+            <h2>Your career pathways</h2>
+
+        </div>
+
+        <span class="muted">
+
+            {{ discovery.result_count }}
+            pathways displayed
+
+        </span>
+
+    </div>
+
+    <p class="muted">
+
+        Pathways are ordered by confirmed and detected
+        skill evidence, not hiring probability.
+
+    </p>
+
+    {% if discovery.careers %}
+
+        <div class="discovery-grid">
+
+            {% for career in discovery.careers %}
+
+                {% include "career_discovery_card.html" %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card discovery-empty">
+
+            <span aria-hidden="true">◇</span>
+
+            <h2>No matching pathways yet.</h2>
+
+            <p class="muted">
+                Try changing your filters, including
+                limited-evidence pathways or adding
+                more professional information.
+            </p>
+
+            <div class="actions">
+
+                <a
+                    class="button secondary"
+                    href="{{ url_for('profile') }}"
+                >
+                    Update career profile
+                </a>
+
+                <a
+                    class="button secondary"
+                    href="{{ url_for('evidence_vault') }}"
+                >
+                    Add professional evidence
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- METHODOLOGY -->
+
+<section class="card discovery-methodology">
+
+    <details>
+
+        <summary>How Career Discovery works</summary>
+
+        <p>{{ discovery.methodology }}</p>
+
+        <p>
+            Discovery engine:
+            {{ discovery.version }}
+        </p>
+
+        <p>
+            Career catalog:
+            {{ discovery.catalog_version }}
+        </p>
+
+        <p>
+            The catalog contains illustrative career
+            profiles rather than official occupational
+            qualification standards.
+        </p>
+
+        <p>
+            Confirmed skills are user-confirmed,
+            not independently verified credentials.
+        </p>
+
+        <p>
+            Missing evidence does not establish that
+            you lack a particular skill.
+        </p>
+
+        <p>
+            Education, licensing, experience levels,
+            compensation and current market demand
+            require separate research.
+        </p>
+
+    </details>
+
+    <form
+        method="post"
+        action="{{ url_for('discovery.settings') }}"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf }}"
+        >
+
+        <button
+            class="secondary"
+            type="submit"
+            name="enabled"
+            value="0"
+        >
+            Disable Career Discovery
+        </button>
+
+    </form>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,307 @@
+
+{% extends "base.html" %}
+
+{% block title %}Career DNA{% endblock %}
+
+{% block content %}
+
+<section class="dna-header">
+
+    <p class="eyebrow">CAREER INTELLIGENCE</p>
+
+    <h1>Your Career DNA.</h1>
+
+    <p class="muted">
+        Your experience is more than a collection of job titles.
+        Discover the capabilities behind your career.
+    </p>
+
+</section>
+
+{% if not enabled %}
+
+<section class="card dna-activation">
+
+    <span class="dna-emblem" aria-hidden="true">◎</span>
+
+    <h2>Discover your professional identity.</h2>
+
+    <p>
+        Career DNA analyzes your saved career profile
+        and latest imported resume to identify possible
+        skills and transferable capabilities.
+    </p>
+
+    <p class="muted">
+        Processing happens within your Jobcat workspace.
+        No external AI services are used.
+        Detected skills require your review.
+    </p>
+
+    <form method="post"
+          action="{{ url_for('career_dna') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf }}">
+
+        <button name="enabled" value="1">
+            Activate Career DNA
+        </button>
+
+    </form>
+
+</section>
+
+{% else %}
+
+<section class="summary dna-summary">
+
+    <article class="card">
+        <span>Detected skills</span>
+        <strong>{{ dna.total_skills }}</strong>
+        <small>Awaiting review</small>
+    </article>
+
+    <article class="card">
+        <span>Career domains</span>
+        <strong>{{ dna.total_categories }}</strong>
+        <small>Categories represented</small>
+    </article>
+
+    <article class="card">
+        <span>Transferable capabilities</span>
+        <strong>{{ dna.transferable_skills|length }}</strong>
+        <small>Suggested connections</small>
+    </article>
+
+</section>
+
+{% if dna.total_skills %}
+
+<section class="section card">
+
+    <p class="eyebrow">PROFESSIONAL LANDSCAPE</p>
+
+    <h2>Your capability map</h2>
+
+    <p class="muted">
+        Distribution of detected skills across career domains.
+        These counts do not measure proficiency.
+    </p>
+
+    {% for category, skills in dna.categories.items() %}
+
+    <div class="dna-domain">
+
+        <div class="dna-domain-label">
+
+            <strong>{{ category }}</strong>
+
+            <small>{{ skills|length }} detected</small>
+
+        </div>
+
+        <meter
+            class="dna-meter"
+            min="0"
+            max="{{ dna.total_skills }}"
+            value="{{ skills|length }}"
+            aria-label="{{ category }} skill count"
+        >
+            {{ skills|length }} of {{ dna.total_skills }}
+        </meter>
+
+    </div>
+
+    {% endfor %}
+
+</section>
+
+<section class="section">
+
+    <p class="eyebrow">YOUR EXPERIENCE</p>
+
+    <h2>Detected capabilities</h2>
+
+    <p class="muted">
+        Expand a skill to see why Jobcat identified it.
+        A detected skill is not a verified qualification.
+    </p>
+
+    {% for category, skills in dna.categories.items() %}
+
+    <section class="card dna-category">
+
+        <div class="dna-category-header">
+
+            <h3>{{ category }}</h3>
+
+            <span class="dna-count">
+                {{ skills|length }}
+            </span>
+
+        </div>
+
+        {% for skill in skills %}
+
+        <details class="dna-skill">
+
+            <summary>
+
+                <span>{{ skill.name }}</span>
+
+                <span class="dna-status">
+                    Needs review
+                </span>
+
+            </summary>
+
+            <div class="dna-evidence">
+
+                {% for evidence in skill.evidence %}
+
+                <article class="dna-excerpt">
+
+                    <small>
+                        {{ evidence.source }}
+                    </small>
+
+                    <blockquote>
+                        {{ evidence.excerpt }}
+                    </blockquote>
+
+                    <small>
+                        Matched term:
+                        {{ evidence.matched_term }}
+                    </small>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+        </details>
+
+        {% endfor %}
+
+    </section>
+
+    {% endfor %}
+
+</section>
+
+{% if dna.transferable_skills %}
+
+<section class="section">
+
+    <p class="eyebrow">BEYOND YOUR JOB TITLES</p>
+
+    <h2>Transferable capabilities</h2>
+
+    <p class="muted">
+        Potential connections between your existing
+        experience and broader professional abilities.
+    </p>
+
+    <div class="dna-transfer-grid">
+
+        {% for capability in dna.transferable_skills %}
+
+        <article class="card dna-transfer">
+
+            <span class="dna-status">
+                Suggested
+            </span>
+
+            <h3>{{ capability.name }}</h3>
+
+            <small>Suggested from:</small>
+
+            <div class="dna-tags">
+
+                {% for source in capability.derived_from %}
+
+                <span class="dna-tag">
+                    {{ source }}
+                </span>
+
+                {% endfor %}
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% else %}
+
+<section class="section card dna-activation">
+
+    <h2>Your story starts here.</h2>
+
+    <p class="muted">
+        No matching skills were detected.
+        Add professional experience or import a resume
+        to build your capability map.
+    </p>
+
+    <a class="button" href="{{ url_for('profile') }}">
+        Update career profile
+    </a>
+
+</section>
+
+{% endif %}
+
+<section class="section card dna-methodology">
+
+    <details>
+
+        <summary>How Career DNA works</summary>
+
+        <p>
+            Jobcat uses a locally maintained skill taxonomy
+            and deterministic text matching.
+        </p>
+
+        <p>
+            Results may be incomplete or inaccurate.
+            Suggested capabilities are not certifications,
+            proficiency measurements or verified experience.
+        </p>
+
+        <small>
+            Taxonomy version: {{ dna.taxonomy_version }}
+            · Sources analyzed: {{ source_count }}
+        </small>
+
+    </details>
+
+    <form method="post"
+          action="{{ url_for('career_dna') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf }}">
+
+        <button class="quiet"
+                name="enabled"
+                value="0">
+            Disable Career DNA
+        </button>
+
+    </form>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

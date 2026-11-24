@@ -1,4 +1,69 @@
+<dialog
+    id="command-palette"
+    class="command-palette"
+    aria-labelledby="command-title"
+    data-home="{{ url_for('home') }}"
+    data-jobs="{{ url_for('jobs') }}"
+    data-board="{{ url_for('board') }}"
+    data-profile="{{ url_for('profile') }}"
+    data-privacy="{{ url_for('data') }}"
+>
+    <div class="command-header">
 
+        <svg width="22" height="22"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="m16 16 5 5"/>
+        </svg>
+
+        <label id="command-title"
+               for="command-input"
+               class="sr-only">
+            Search pages and actions
+        </label>
+
+        <input
+            id="command-input"
+            type="search"
+            placeholder="Search pages and actions..."
+            autocomplete="off"
+            spellcheck="false"
+        >
+
+        <button
+            id="command-close"
+            type="button"
+            class="command-close"
+            aria-label="Close search"
+        >
+            Esc
+        </button>
+
+    </div>
+
+    <div
+        id="command-results"
+        class="command-results"
+        aria-label="Available commands"
+    ></div>
+
+    <p
+        id="command-status"
+        class="sr-only"
+        aria-live="polite"
+    ></p>
+
+    <div class="command-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
+        <span><kbd>↵</kbd> Select</span>
+        <span><kbd>Esc</kbd> Close</span>
+    </div>
+
+</dialog>
 "use strict";
 
 /* =========================================

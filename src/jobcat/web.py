@@ -1,4 +1,3 @@
-
 """Browser dashboard. Application submission is always manual."""
 
 import hashlib
@@ -26,6 +25,9 @@ from .jobs import (
     delete_job, get_job, search_jobs,
 )
 from .matching import match_job
+from .detective_web import detective_bp
+from .comparison_web import comparison_bp
+from .discovery_web import discovery_bp
 
 from .evidence_vault import (
     EVIDENCE_TYPES,
@@ -47,7 +49,6 @@ from .skill_reviews import (
 from .feature_flags import is_enabled, set_enabled
 from .resume import get_resume, list_resumes
 
-
 STAGES = (
     "saved",
     "drafting",
@@ -56,7 +57,6 @@ STAGES = (
     "offer",
     "rejected",
 )
-
 
 # =========================================
 # APPLICATION HELPERS
@@ -77,7 +77,6 @@ def _digest(application: sqlite3.Row) -> str:
         content.encode("utf-8")
     ).hexdigest()
 
-
 def _rows() -> list[sqlite3.Row]:
 
     with database() as conn:
@@ -96,7 +95,6 @@ def _rows() -> list[sqlite3.Row]:
             ORDER BY j.id DESC
             """
         ))
-
 
 def _stage(row: sqlite3.Row) -> str:
 
@@ -125,7 +123,6 @@ def _stage(row: sqlite3.Row) -> str:
         }[status]
 
     return "saved"
-
 
 # =========================================
 # APPLICATION FACTORY
@@ -166,6 +163,10 @@ def create_app() -> Flask:
 
         public_url = configure_hosted(app)
 
+    # Register intelligence modules under the shared security hooks.
+    app.register_blueprint(detective_bp)
+    app.register_blueprint(comparison_bp)
+    app.register_blueprint(discovery_bp)
 
     # =====================================
     # SECURITY AND PRIVACY
@@ -196,7 +197,6 @@ def create_app() -> Flask:
                         or 1 <= parts.port <= 65535
                     )
                 )
-
             except ValueError:
 
                 valid_host = False
@@ -227,7 +227,6 @@ def create_app() -> Flask:
             ):
                 abort(403)
 
-
     @app.context_processor
     def common():
 
@@ -239,7 +238,6 @@ def create_app() -> Flask:
             "stages": STAGES,
             "hosted": bool(public_url),
         }
-
 
     @app.after_request
     def security_headers(response):
@@ -278,7 +276,6 @@ def create_app() -> Flask:
 
         return response
 
-
     # =====================================
     # ERROR HANDLING
     # =====================================
@@ -291,7 +288,6 @@ def create_app() -> Flask:
             message=str(error),
         ), 400
 
-
     @app.errorhandler(RequestEntityTooLarge)
     def upload_too_large(_error):
 
@@ -299,7 +295,6 @@ def create_app() -> Flask:
             "error.html",
             message="Upload exceeds the 5 MiB limit.",
         ), 413
-
 
     @app.errorhandler(sqlite3.Error)
     def database_error(_error):
@@ -311,7 +306,6 @@ def create_app() -> Flask:
                 "Check its permissions and available space."
             ),
         ), 500
-
 
     # =====================================
     # DASHBOARD
@@ -341,7 +335,6 @@ def create_app() -> Flask:
             stage=_stage,
         )
 
-
     @app.post("/theme")
     def theme():
 
@@ -353,7 +346,6 @@ def create_app() -> Flask:
         session["theme"] = choice
 
         return redirect(url_for("home"))
-
 
     # =====================================
     # CAREER PROFILE
@@ -422,7 +414,6 @@ def create_app() -> Flask:
             resumes=list_resumes(),
         )
 
-
     # =====================================
     # RESUME IMPORT
     # =====================================
@@ -449,7 +440,6 @@ def create_app() -> Flask:
         )
 
         return redirect(url_for("profile"))
-
 
     # =====================================
     # JOB DISCOVERY AND FILTERS
@@ -537,7 +527,6 @@ def create_app() -> Flask:
             jobs=filtered,
         )
 
-
     @app.post("/jobs/refresh")
     def refresh_jobs():
 
@@ -547,7 +536,6 @@ def create_app() -> Flask:
         try:
 
             search_jobs()
-
         except JobcatError as exc:
 
             flash(
@@ -563,7 +551,6 @@ def create_app() -> Flask:
         )
 
         return redirect(url_for("jobs"))
-
 
     @app.post("/jobs/<int:job_id>/favorite")
     def favorite(job_id):
@@ -587,7 +574,6 @@ def create_app() -> Flask:
             )
 
         return redirect(url_for("jobs"))
-
 
     # =====================================
     # QUICK JOB CAPTURE
@@ -629,7 +615,6 @@ def create_app() -> Flask:
             url_for("job", job_id=job_id)
         )
 
-
     # =====================================
     # EVIDENCE VAULT
     # =====================================
@@ -669,7 +654,6 @@ def create_app() -> Flask:
                 )
 
                 flash("Evidence added to your vault.")
-
             elif action == "update":
 
                 update_evidence(
@@ -680,7 +664,6 @@ def create_app() -> Flask:
                 )
 
                 flash("Evidence updated.")
-
             elif action == "delete":
 
                 if request.form.get(
@@ -694,7 +677,6 @@ def create_app() -> Flask:
                 delete_evidence(evidence_id)
 
                 flash("Evidence deleted.")
-
             else:
 
                 abort(400)
@@ -766,7 +748,6 @@ def create_app() -> Flask:
             query=query,
             category=category,
         )
-
 
     # =====================================
     # CAREER DNA AND INTELLIGENCE
@@ -857,7 +838,6 @@ def create_app() -> Flask:
             )
 
             dna = intelligence["career_dna"]
-
         except ValueError as error:
 
             raise JobcatError(str(error)) from error
@@ -909,7 +889,6 @@ def create_app() -> Flask:
             source_count=intelligence["source_count"],
         )
 
-
     # =====================================
     # JOB MANAGEMENT
     # =====================================
@@ -935,7 +914,6 @@ def create_app() -> Flask:
 
         return redirect(url_for("jobs"))
 
-
     @app.route(
         "/jobs/<int:job_id>",
         methods=["GET"],
@@ -947,7 +925,6 @@ def create_app() -> Flask:
         try:
 
             resume = get_resume()
-
         except JobcatError:
 
             resume = None
@@ -1013,7 +990,6 @@ def create_app() -> Flask:
             ),
         )
 
-
     # =====================================
     # APPLICATION PREPARATION
     # =====================================
@@ -1048,7 +1024,6 @@ def create_app() -> Flask:
             url_for("job", job_id=job_id)
         )
 
-
     @app.post("/jobs/<int:job_id>/draft")
     def edit_draft(job_id):
 
@@ -1065,7 +1040,6 @@ def create_app() -> Flask:
             answers = json.loads(
                 request.form.get("answers", "{}")
             )
-
         except json.JSONDecodeError as exc:
 
             raise JobcatError(
@@ -1133,7 +1107,6 @@ def create_app() -> Flask:
         return redirect(
             url_for("job", job_id=job_id)
         )
-
 
     # =====================================
     # HUMAN APPROVAL
@@ -1208,7 +1181,6 @@ def create_app() -> Flask:
             url_for("job", job_id=job_id)
         )
 
-
     @app.post("/jobs/<int:job_id>/submitted")
     def submitted(job_id):
 
@@ -1229,7 +1201,6 @@ def create_app() -> Flask:
             url_for("job", job_id=job_id)
         )
 
-
     # =====================================
     # APPLICATION BOARD
     # =====================================
@@ -1242,7 +1213,6 @@ def create_app() -> Flask:
             jobs=_rows(),
             stage=_stage,
         )
-
 
     @app.post("/jobs/<int:job_id>/stage")
     def set_stage(job_id):
@@ -1310,7 +1280,6 @@ def create_app() -> Flask:
 
         return redirect(url_for("board"))
 
-
     # =====================================
     # FOLLOW-UP REMINDERS
     # =====================================
@@ -1329,7 +1298,6 @@ def create_app() -> Flask:
         try:
 
             date.fromisoformat(due)
-
         except ValueError as exc:
 
             raise JobcatError(
@@ -1361,7 +1329,6 @@ def create_app() -> Flask:
             url_for("job", job_id=job_id)
         )
 
-
     @app.post(
         "/reminders/<int:reminder_id>/complete"
     )
@@ -1379,7 +1346,6 @@ def create_app() -> Flask:
             )
 
         return redirect(url_for("home"))
-
 
     # =====================================
     # INTERVIEW PREPARATION
@@ -1423,7 +1389,6 @@ def create_app() -> Flask:
             url_for("job", job_id=job_id)
         )
 
-
     # =====================================
     # PRIVACY AND DATA MANAGEMENT
     # =====================================
@@ -1432,7 +1397,6 @@ def create_app() -> Flask:
     def data():
 
         return render_template("data.html")
-
 
     @app.get("/data/export")
     def export_data():
@@ -1482,6 +1446,12 @@ def create_app() -> Flask:
                 "finding_evidence":
                     "SELECT * FROM finding_evidence",
 
+                "job_investigations":
+                    "SELECT * FROM job_investigations",
+
+                "investigation_reviews":
+                    "SELECT * FROM investigation_reviews",
+
                 "feature_flags":
                     "SELECT * FROM feature_flags",
             }
@@ -1512,7 +1482,6 @@ def create_app() -> Flask:
 
         return response
 
-
     @app.post("/data/delete")
     def delete_data():
 
@@ -1530,6 +1499,8 @@ def create_app() -> Flask:
             conn.execute("PRAGMA secure_delete = ON")
 
             for query in (
+                "DELETE FROM investigation_reviews",
+                "DELETE FROM job_investigations",
                 "DELETE FROM finding_evidence",
                 "DELETE FROM analysis_findings",
                 "DELETE FROM career_requirements",
@@ -1563,9 +1534,7 @@ def create_app() -> Flask:
 
         return redirect(url_for("home"))
 
-
     return app
-
 
 # =========================================
 # LOCAL SERVER
@@ -1575,7 +1544,6 @@ class _QuietHandler(WSGIRequestHandler):
 
     def log_request(self, code="-", size="-"):
         pass
-
 
 def main():
 
@@ -1591,7 +1559,6 @@ def main():
         create_app(),
         request_handler=_QuietHandler,
     )
-
 
 if __name__ == "__main__":
     main()

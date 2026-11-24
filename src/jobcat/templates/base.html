@@ -24,6 +24,12 @@
       <button class="quiet" name="theme" value="light" aria-label="Switch to light mode">☀ Light</button>
     {% endif %}
   </form>
+  {% if hosted %}
+  <form action="{{ url_for('logout') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="quiet" type="submit">Sign out</button>
+  </form>
+  {% endif %}
 </header>
 <main class="container">
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -33,6 +39,6 @@
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer>Local-first. Your applications are always submitted by you.</footer>
+<footer>Your applications are always submitted by you.</footer>
 </body>
 </html>

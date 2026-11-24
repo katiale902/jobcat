@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e ".[test]"
+      - run: python -m pip install -e ".[test,hosted]"
       - run: pytest
 
   security:
@@ -29,6 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python -m pip install . pip-audit bandit
-      - run: pip-audit .
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install ".[hosted]" pip-audit bandit
+      - run: pip-audit
       - run: bandit -q -r src/jobcat

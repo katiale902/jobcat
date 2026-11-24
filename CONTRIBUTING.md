@@ -6,10 +6,10 @@ Thanks for helping make Jobcat a useful, privacy-first job-search tool.
 ## Development
 
 - Python 3.11 or newer is required.
-- Install the project and test tools with `python -m pip install -e '.[test]'`.
+- Install the project and test tools with `python -m pip install -e '.[test,hosted]'`.
 - Run the test suite with `pytest`.
-- Run the local dashboard with `jobcat-web`; it is intentionally restricted to
-  the local machine and must not be exposed as a network service.
+- Run the local dashboard with `jobcat-web`; it must not be exposed as a network
+  service. Railway mode is separately configured as described in the README.
 - Keep runtime dependencies minimal and personal resumes, application drafts,
   database files, and credentials out of commits.
 

@@ -1,0 +1,124 @@
+
+<section class="card investigation-controls">
+
+    <div class="investigation-controls-heading">
+
+        <div>
+
+            <p class="eyebrow">
+                INVESTIGATION WORKSPACE
+            </p>
+
+            <h2>Build your case.</h2>
+
+            <p class="muted">
+                Save findings, record your conclusions
+                and keep a history of your research.
+            </p>
+
+        </div>
+
+        <a
+            class="button secondary"
+            href="{{ url_for(
+                'detective.investigation_history'
+            ) }}"
+        >
+            Investigation history
+        </a>
+
+    </div>
+
+    {% if investigation %}
+
+        <div class="investigation-progress">
+
+            <div class="investigation-progress-heading">
+
+                <strong>Review progress</strong>
+
+                <span>
+                    {{ analysis.review_summary.reviewed }}
+                    /
+                    {{ analysis.review_summary.total }}
+                </span>
+
+            </div>
+
+            <progress
+                max="100"
+                value="{{ analysis.review_summary.progress }}"
+                aria-label="Investigation review progress"
+            ></progress>
+
+            <div class="investigation-review-counts">
+
+                <span>
+                    {{ analysis.review_summary.confirmed }}
+                    confirmed
+                </span>
+
+                <span>
+                    {{ analysis.review_summary.dismissed }}
+                    dismissed
+                </span>
+
+                <span>
+                    {{ analysis.review_summary.unreviewed }}
+                    pending
+                </span>
+
+            </div>
+
+        </div>
+
+        <p class="investigation-saved">
+
+            ✓ Investigation saved
+
+        </p>
+
+    {% else %}
+
+        {% if history %}
+
+            <p class="muted">
+                Previous investigations exist.
+                Save a new snapshot for the current
+                listing and rule version.
+            </p>
+
+        {% endif %}
+
+        <form
+            method="post"
+            action="{{ url_for('detective.save') }}"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf }}"
+            >
+
+            <input
+                type="hidden"
+                name="job_id"
+                value="{{ selected_job.id }}"
+            >
+
+            <input
+                type="hidden"
+                name="source_hash"
+                value="{{ analysis.source_hash }}"
+            >
+
+            <button type="submit">
+                Save investigation
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</section>

@@ -21,6 +21,8 @@ from .database import database
 from .documents import MAX_UPLOAD, save_resume
 from .jobs import JobcatError, add_job, add_source, delete_job, get_job, search_jobs
 from .matching import match_job
+from .career_dna import build_career_dna
+from .feature_flags import is_enabled, set_enabled
 from .resume import get_resume, list_resumes
 
 STAGES = ("saved", "drafting", "applied", "interviewing", "offer", "rejected")

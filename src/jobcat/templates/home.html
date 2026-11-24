@@ -1,28 +1,172 @@
 {% extends "base.html" %}
-{% block title %}Home{% endblock %}
+{% block title %}Today{% endblock %}
+
 {% block content %}
+
 <section class="hero">
-  <div><p class="eyebrow">YOUR JOB SEARCH, ONE STEP AT A TIME</p>
-    <h1>Find your next chapter.</h1>
-    <p>A calmer space to discover opportunities, prepare thoughtfully, and keep track of what matters.</p>
-    <div class="actions"><a class="button" href="{{ url_for('jobs') }}">Explore jobs →</a><a class="button secondary" href="{{ url_for('board') }}">View your board</a></div>
+  <div>
+    <p class="eyebrow">
+      YOUR JOB SEARCH, ONE STEP AT A TIME
+    </p>
+
+    <h1>Your next chapter.</h1>
+
+    <p>
+      Find opportunities, prepare applications
+      and keep track of what matters.
+    </p>
+
+    <div class="actions">
+      <a class="button" href="{{ url_for('jobs') }}">
+        Explore jobs →
+      </a>
+
+      <a class="button secondary" href="{{ url_for('board') }}">
+        View your board
+      </a>
+    </div>
   </div>
-  <div class="mascot" aria-hidden="true">🐈</div>
 </section>
+
 <section class="summary" aria-label="Your progress">
-  <article class="card"><span>Saved jobs</span><strong>{{ jobs|length }}</strong><small>Opportunities to explore</small></article>
-  <article class="card"><span>In progress</span><strong>{{ jobs|selectattr('application_status')|list|length }}</strong><small>Applications and drafts</small></article>
-  <article class="card"><span>Reminders</span><strong>{{ reminders|length }}</strong><small>Things on your mind</small></article>
+
+  <article class="card">
+    <span>Saved jobs</span>
+    <strong>{{ jobs|length }}</strong>
+    <small>Opportunities to explore</small>
+  </article>
+
+  <article class="card">
+    <span>In progress</span>
+    <strong>
+      {{ jobs|selectattr('application_status')|list|length }}
+    </strong>
+    <small>Applications and drafts</small>
+  </article>
+
+  <article class="card">
+    <span>Reminders</span>
+    <strong>{{ reminders|length }}</strong>
+    <small>Open follow-ups</small>
+  </article>
+
 </section>
-<section class="section"><div class="section-heading"><div><p class="eyebrow">A LITTLE NUDGE</p><h2>Coming up</h2></div></div>
-{% for reminder in reminders %}
-<article class="card reminder"><div><strong>{{ reminder.due_date }} · {{ reminder.note }}</strong><p><a href="{{ url_for('job', job_id=reminder.job_id) }}">{{ reminder.title }} at {{ reminder.company }}</a></p></div>
-<form method="post" action="{{ url_for('complete_reminder', reminder_id=reminder.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="secondary">Mark done</button></form></article>
-{% else %}<div class="empty">No reminders yet. Add one to a job when you're ready.</div>{% endfor %}
+
+<section class="section">
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">NEXT ACTIONS</p>
+      <h2>Coming up</h2>
+    </div>
+  </div>
+
+  {% for reminder in reminders[:3] %}
+
+  <article class="card reminder">
+
+    <div>
+      <strong>
+        {{ reminder.due_date }} · {{ reminder.note }}
+      </strong>
+
+      <p>
+        <a href="{{ url_for('job', job_id=reminder.job_id) }}">
+          {{ reminder.title }} at {{ reminder.company }}
+        </a>
+      </p>
+    </div>
+
+    <form method="post"
+          action="{{ url_for('complete_reminder', reminder_id=reminder.id) }}">
+
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+
+      <button class="secondary">Mark done</button>
+
+    </form>
+
+  </article>
+
+  {% else %}
+
+  <div class="empty">
+    No reminders yet. Add one to a job when you're ready.
+  </div>
+
+  {% endfor %}
+
+  {% if reminders|length > 3 %}
+
+  <details class="card more-reminders">
+
+    <summary>
+      Show {{ reminders|length - 3 }} more reminders
+    </summary>
+
+    {% for reminder in reminders[3:] %}
+
+    <article class="reminder">
+
+      <div>
+        <strong>
+          {{ reminder.due_date }} · {{ reminder.note }}
+        </strong>
+
+        <p>
+          <a href="{{ url_for('job', job_id=reminder.job_id) }}">
+            {{ reminder.title }} at {{ reminder.company }}
+          </a>
+        </p>
+      </div>
+
+      <form method="post"
+            action="{{ url_for('complete_reminder', reminder_id=reminder.id) }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+
+        <button class="secondary">Mark done</button>
+
+      </form>
+
+    </article>
+
+    {% endfor %}
+
+  </details>
+
+  {% endif %}
+
 </section>
-<section class="section"><div class="section-heading"><div><p class="eyebrow">GET STARTED</p><h2>Make it yours</h2></div></div>
-<div class="summary"><a class="card link-card" href="{{ url_for('profile') }}"><strong>1. Add your experience</strong><span>Upload your resume and build your profile.</span></a>
-<a class="card link-card" href="{{ url_for('jobs') }}"><strong>2. Find opportunities</strong><span>Browse an authorized job feed.</span></a>
-<a class="card link-card" href="{{ url_for('board') }}"><strong>3. Move at your pace</strong><span>Keep each application organized.</span></a></div>
+
+<section class="section">
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">GET STARTED</p>
+      <h2>Make it yours</h2>
+    </div>
+  </div>
+
+  <div class="summary">
+
+    <a class="card link-card" href="{{ url_for('profile') }}">
+      <strong>1. Add your experience</strong>
+      <span>Upload your resume and build your profile.</span>
+    </a>
+
+    <a class="card link-card" href="{{ url_for('jobs') }}">
+      <strong>2. Find opportunities</strong>
+      <span>Browse an authorized job feed.</span>
+    </a>
+
+    <a class="card link-card" href="{{ url_for('board') }}">
+      <strong>3. Move at your pace</strong>
+      <span>Keep each application organized.</span>
+    </a>
+
+  </div>
+
 </section>
+
 {% endblock %}

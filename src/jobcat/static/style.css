@@ -1294,3 +1294,299 @@ body.focus-mode #command-toggle {
     }
 
 }
+
+/* =========================================
+   27 — CAREER DNA
+   ========================================= */
+
+.dna-header {
+    margin-bottom: 28px;
+}
+
+.dna-header p:last-child {
+    max-width: 640px;
+    font-size: 16px;
+}
+
+.dna-activation {
+    max-width: 760px;
+    padding: 40px;
+    text-align: center;
+}
+
+.dna-activation p {
+    max-width: 520px;
+    margin: 0 auto 20px;
+}
+
+.dna-emblem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 72px;
+    height: 72px;
+
+    margin-bottom: 24px;
+
+    background: var(--accent2);
+    color: var(--accent);
+
+    border-radius: 22px;
+    font-size: 40px;
+}
+
+.dna-summary strong {
+    color: var(--accent);
+}
+
+
+/* =========================================
+   28 — CAPABILITY MAP
+   ========================================= */
+
+.dna-domain {
+    margin-top: 24px;
+}
+
+.dna-domain-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-bottom: 8px;
+}
+
+.dna-domain-label strong {
+    font-size: 14px;
+    font-weight: 550;
+}
+
+.dna-meter {
+    display: block;
+    width: 100%;
+    height: 12px;
+
+    appearance: none;
+    background: var(--bg);
+
+    border: none;
+    border-radius: 20px;
+}
+
+.dna-meter::-webkit-meter-bar {
+    background: var(--bg);
+    border: none;
+    border-radius: 20px;
+}
+
+.dna-meter::-webkit-meter-optimum-value {
+    background: var(--accent);
+    border-radius: 20px;
+}
+
+.dna-meter::-moz-meter-bar {
+    background: var(--accent);
+    border-radius: 20px;
+}
+
+
+/* =========================================
+   29 — DETECTED CAPABILITIES
+   ========================================= */
+
+.dna-category {
+    margin-top: 16px;
+}
+
+.dna-category-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-bottom: 12px;
+}
+
+.dna-category-header h3 {
+    margin: 0;
+}
+
+.dna-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 28px;
+    height: 28px;
+
+    background: var(--accent2);
+    color: var(--accent);
+
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dna-skill {
+    border-top: 1px solid var(--line);
+}
+
+.dna-skill summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 52px;
+    padding: 12px 0;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    list-style: none;
+}
+
+.dna-skill summary::-webkit-details-marker {
+    display: none;
+}
+
+.dna-skill summary::before {
+    content: "›";
+    color: var(--muted);
+    font-size: 20px;
+}
+
+.dna-skill[open] summary::before {
+    transform: rotate(90deg);
+}
+
+.dna-skill summary:hover {
+    color: var(--accent);
+}
+
+.dna-status {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 4px 8px;
+
+    background: var(--bg);
+    color: var(--muted);
+
+    border: 1px solid var(--line);
+    border-radius: 6px;
+
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.dna-skill summary .dna-status {
+    margin-left: auto;
+}
+
+
+/* =========================================
+   30 — EVIDENCE EXCERPTS
+   ========================================= */
+
+.dna-evidence {
+    display: grid;
+    gap: 12px;
+
+    padding: 4px 0 20px 20px;
+}
+
+.dna-excerpt {
+    padding: 16px;
+
+    background: var(--bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+}
+
+.dna-excerpt blockquote {
+    margin: 10px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   31 — TRANSFERABLE CAPABILITIES
+   ========================================= */
+
+.dna-transfer-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+
+    gap: 16px;
+}
+
+.dna-transfer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.dna-transfer h3 {
+    font-size: 17px;
+    margin: 4px 0;
+}
+
+.dna-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dna-tag {
+    padding: 5px 9px;
+
+    background: var(--accent2);
+    color: var(--accent);
+
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.dna-methodology {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.dna-methodology form {
+    margin-top: 12px;
+}
+
+
+/* =========================================
+   32 — CAREER DNA RESPONSIVE
+   ========================================= */
+
+@media (max-width: 760px) {
+
+    .dna-activation {
+        padding: 24px;
+    }
+
+    .dna-skill summary {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .dna-evidence {
+        padding-left: 8px;
+    }
+
+    .dna-transfer-grid {
+        grid-template-columns: 1fr;
+    }
+
+}

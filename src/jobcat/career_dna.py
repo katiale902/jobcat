@@ -44,6 +44,8 @@ class DetectedSkill:
     name: str
     category: str
     status: str = "unreviewed"
+        review_id: str = ""
+    review_note: str = ""
 
     evidence: list[SkillEvidence] = field(
         default_factory=list

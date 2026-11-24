@@ -1,0 +1,153 @@
+
+<article class="card discovery-career-card">
+
+    <div class="discovery-card-heading">
+
+        <small class="discovery-category">
+            {{ career.category }}
+        </small>
+
+        <span class="discovery-card-symbol"
+              aria-hidden="true">
+            ↗
+        </span>
+
+    </div>
+
+    <h3>{{ career.title }}</h3>
+
+    <p class="discovery-description">
+        {{ career.description }}
+    </p>
+
+    <span class="discovery-classification
+                 pathway-{{ career.classification }}">
+
+        {{ career.classification_label }}
+
+    </span>
+
+
+    <!-- EVIDENCE COVERAGE -->
+
+    <div class="discovery-coverage">
+
+        <div class="discovery-coverage-heading">
+
+            <strong>Core skill evidence</strong>
+
+            <span>
+                {{ career.core_summary.evidenced }}
+                /
+                {{ career.core_summary.total }}
+            </span>
+
+        </div>
+
+        <meter
+            class="discovery-meter"
+            min="0"
+            max="{{ career.core_summary.total }}"
+            value="{{ career.core_summary.evidenced }}"
+            aria-label="Core skills with supporting evidence"
+        >
+            {{ career.core_summary.evidenced }}
+            of {{ career.core_summary.total }}
+        </meter>
+
+        <div class="discovery-coverage-counts">
+
+            <span class="discovery-confirmed">
+                {{ career.core_summary.confirmed }}
+                confirmed
+            </span>
+
+            <span>
+                {{ career.core_summary.unreviewed }}
+                unreviewed
+            </span>
+
+            <span>
+                {{ career.core_summary.needs_clarification }}
+                to clarify
+            </span>
+
+            <span>
+                {{ career.core_summary.not_evidenced }}
+                not evidenced
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- PROFESSIONAL CONNECTIONS -->
+
+    {% if career.explanation.confirmed_connections
+       or career.explanation.potential_connections %}
+
+        <div class="discovery-connections">
+
+            <small>PROFESSIONAL CONNECTIONS</small>
+
+            <div class="discovery-tags">
+
+                {% for skill in career.explanation.confirmed_connections %}
+
+                    <span class="discovery-tag confirmed">
+                        ✓ {{ skill }}
+                    </span>
+
+                {% endfor %}
+
+                {% for skill in career.explanation.potential_connections %}
+
+                    <span class="discovery-tag">
+                        {{ skill }}
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- CORE EVIDENCE GAPS -->
+
+    {% if career.explanation.core_evidence_gaps %}
+
+        <div class="discovery-gaps">
+
+            <small>CORE EVIDENCE GAPS</small>
+
+            <p>
+
+                {{ career.explanation.core_evidence_gaps
+                   |join(", ") }}
+
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    <div class="discovery-card-footer">
+
+        <a
+            class="button secondary"
+            href="{{ url_for(
+                'discovery.career_detail',
+                career_id=career.id
+            ) }}"
+        >
+            Explore pathway
+        </a>
+
+    </div>
+
+</article>

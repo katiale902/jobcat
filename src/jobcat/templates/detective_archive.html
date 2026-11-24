@@ -1,0 +1,141 @@
+
+{% extends "base.html" %}
+
+{% block title %}Saved Investigation{% endblock %}
+
+{% block content %}
+
+<section class="detective-header">
+
+    <div>
+
+        <p class="eyebrow">
+            ARCHIVED INVESTIGATION
+        </p>
+
+        <h1>{{ investigation.title }}</h1>
+
+        <p class="muted">
+            {{ investigation.company }}
+        </p>
+
+        <small>
+            Saved {{ investigation.created_at }} UTC
+        </small>
+
+    </div>
+
+    <a
+        class="button secondary"
+        href="{{ url_for(
+            'detective.investigation_history'
+        ) }}"
+    >
+        Back to history
+    </a>
+
+</section>
+
+{% if outdated %}
+
+    <div class="detective-disclaimer">
+
+        <strong>Historical analysis</strong>
+
+        <p>
+            The listing or analysis rules have changed
+            since this investigation was saved.
+            These findings may no longer apply.
+        </p>
+
+    </div>
+
+{% endif %}
+
+<section class="card investigation-controls">
+
+    <h2>Investigation summary</h2>
+
+    <div class="investigation-review-counts">
+
+        <span>
+            {{ analysis.review_summary.confirmed }}
+            confirmed
+        </span>
+
+        <span>
+            {{ analysis.review_summary.dismissed }}
+            dismissed
+        </span>
+
+        <span>
+            {{ analysis.review_summary.unreviewed }}
+            pending
+        </span>
+
+    </div>
+
+    <p class="muted">
+        This is a read-only analysis snapshot.
+        User-confirmed concerns are not independently
+        verified facts.
+    </p>
+
+    <a
+        class="button"
+        href="{{ url_for(
+            'detective.dashboard',
+            job_id=investigation.job_id
+        ) }}"
+    >
+        Review current listing
+    </a>
+
+</section>
+
+<section class="section">
+
+    <h2>Saved findings</h2>
+
+    {% if analysis.findings %}
+
+        <div class="detective-findings">
+
+            {% for finding in analysis.findings %}
+
+                {% include "detective_finding.html" %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card detective-empty">
+
+            <p>
+                No configured warning patterns
+                were detected in this snapshot.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+<section class="section card detective-methodology">
+
+    <h2>Snapshot information</h2>
+
+    <p>
+        Rules version: {{ investigation.rules_version }}
+    </p>
+
+    <p>Source fingerprint:</p>
+
+    <code>{{ investigation.source_hash }}</code>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,588 @@
+
+{% extends "base.html" %}
+
+{% block title %}Job Detective{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+
+<section class="detective-header">
+
+    <div class="detective-heading">
+
+        <p class="eyebrow">
+            OPPORTUNITY INTELLIGENCE
+        </p>
+
+        <h1>Job Detective.</h1>
+
+        <p class="muted">
+            Read between the lines.
+            Understand the opportunity before
+            committing your time.
+        </p>
+
+    </div>
+
+    <div class="detective-emblem" aria-hidden="true">
+
+        <svg viewBox="0 0 48 48"
+             width="36"
+             height="36"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2">
+
+            <circle cx="20" cy="20" r="12"/>
+            <path d="m29 29 12 12"/>
+            <path d="M15 20h10M20 15v10"/>
+
+        </svg>
+
+    </div>
+
+</section>
+
+
+<!-- OPPORTUNITY SELECTION -->
+
+<section class="card detective-selector">
+
+    <div>
+
+        <p class="eyebrow">INVESTIGATION</p>
+
+        <h2>Select an opportunity</h2>
+
+        <p class="muted">
+            Choose a saved listing to examine
+            its language and available information.
+        </p>
+
+    </div>
+
+    {% if opportunities %}
+
+    <form
+        method="get"
+        action="{{ url_for('detective.dashboard') }}"
+        class="detective-selection-form"
+    >
+
+        <div class="vault-field">
+
+            <label for="detective-job">
+                Saved opportunities
+            </label>
+
+            <select
+                name="job_id"
+                id="detective-job"
+                required
+            >
+
+                <option value="">
+                    Choose an opportunity
+                </option>
+
+                {% for opportunity in opportunities %}
+
+                <option
+                    value="{{ opportunity.id }}"
+                    {% if selected_job
+                        and selected_job.id == opportunity.id %}
+                        selected
+                    {% endif %}
+                >
+
+                    {{ opportunity.title }}
+                    — {{ opportunity.company }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <button type="submit">
+            Investigate listing
+        </button>
+
+    </form>
+
+    {% else %}
+
+        <p>
+            Save your first opportunity
+            to begin an investigation.
+        </p>
+
+        <a class="button"
+           href="{{ url_for('jobs') }}">
+            Explore opportunities
+        </a>
+
+    {% endif %}
+
+</section>
+
+
+{% if selected_job and analysis %}
+
+<!-- SELECTED OPPORTUNITY -->
+
+<section class="card detective-case">
+
+    <div class="detective-case-heading">
+
+        <div>
+
+            <p class="eyebrow">
+                LISTING UNDER REVIEW
+            </p>
+
+            <h2>{{ selected_job.title }}</h2>
+
+            <p class="muted">
+                {{ selected_job.company }}
+            </p>
+
+            {% if selected_job.location %}
+
+                <span class="detective-tag">
+                    {{ selected_job.location }}
+                </span>
+
+            {% endif %}
+
+            {% if selected_job.remote %}
+
+                <span class="detective-tag">
+                    Remote
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <a
+            class="button secondary"
+            href="{{ url_for(
+                'job',
+                job_id=selected_job.id
+            ) }}"
+        >
+            View opportunity
+        </a>
+
+    </div>
+
+    <details class="detective-source">
+
+        <summary>Original job description</summary>
+
+        <div class="detective-original">
+
+            {{ selected_job.description
+               or "No description available." }}
+
+        </div>
+
+    </details>
+
+</section>
+
+
+{% if analysis.analysis_status == "insufficient_information" %}
+
+<section class="card detective-empty">
+
+    <h2>Not enough information.</h2>
+
+    <p class="muted">
+        This opportunity does not contain a
+        job description. Jobcat cannot assess
+        listing language without source text.
+    </p>
+
+</section>
+
+{% else %}
+
+{% include "detective_controls.html" %}
+<!-- ANALYSIS SUMMARY -->
+
+<section class="detective-metrics">
+
+    <article class="card detective-metric">
+
+        <small>High-priority signals</small>
+
+        <strong class="detective-high">
+            {{ analysis.summary.high }}
+        </strong>
+
+        <span>Verify carefully</span>
+
+    </article>
+
+    <article class="card detective-metric">
+
+        <small>Other concerns</small>
+
+        <strong class="detective-moderate">
+            {{ analysis.summary.moderate
+               + analysis.summary.low }}
+        </strong>
+
+        <span>Worth clarifying</span>
+
+    </article>
+
+    <article class="card detective-metric">
+
+        <small>Positive signals</small>
+
+        <strong class="detective-positive">
+            {{ analysis.summary.positive_signals }}
+        </strong>
+
+        <span>Mentions in listing</span>
+
+    </article>
+
+    <article class="card detective-metric">
+
+        <small>Information gaps</small>
+
+        <strong>
+            {{ analysis.summary.information_not_detected }}
+        </strong>
+
+        <span>Details not detected</span>
+
+    </article>
+
+</section>
+
+
+<!-- IMPORTANT CONTEXT -->
+
+<div class="detective-disclaimer">
+
+    <strong>Signals, not verdicts.</strong>
+
+    <p>
+        This analysis identifies language patterns.
+        It does not establish that an employer is
+        trustworthy, fraudulent or a good place
+        to work. All findings require human review.
+    </p>
+
+</div>
+
+
+<!-- WARNING SIGNS -->
+
+<section class="section">
+
+    <p class="eyebrow">
+        RECRUITMENT INTELLIGENCE
+    </p>
+
+    <h2>Findings worth reviewing</h2>
+
+    {% if analysis.findings %}
+
+        <div class="detective-findings">
+
+            {% for finding in analysis.findings %}
+
+                {% include "detective_finding.html" %}
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card detective-empty">
+
+            <h3>No configured warning patterns detected.</h3>
+
+            <p class="muted">
+                This does not establish that
+                the opportunity is safe.
+                Continue your independent review.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- INFORMATION TRANSPARENCY -->
+
+<section class="section">
+
+    <p class="eyebrow">
+        LISTING TRANSPARENCY
+    </p>
+
+    <h2>What does the employer disclose?</h2>
+
+    <div class="card detective-transparency">
+
+        {% for item in analysis.information %}
+
+        <details class="detective-information">
+
+            <summary>
+
+                <span>{{ item.title }}</span>
+
+                {% if item.status == "mentioned" %}
+
+                    <span class="detective-status mentioned">
+                        Mention detected
+                    </span>
+
+                {% else %}
+
+                    <span class="detective-status missing">
+                        Not detected
+                    </span>
+
+                {% endif %}
+
+            </summary>
+
+            <div class="detective-information-body">
+
+                {% if item.evidence %}
+
+                    {% for evidence in item.evidence %}
+
+                        <blockquote class="detective-excerpt">
+                            {{ evidence.excerpt }}
+                        </blockquote>
+
+                    {% endfor %}
+
+                    <small>
+                        A mention does not establish
+                        complete or accurate disclosure.
+                    </small>
+
+                {% endif %}
+
+                <p>
+                    <strong>Clarification question:</strong>
+                    {{ item.question }}
+                </p>
+
+            </div>
+
+        </details>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- POSITIVE SIGNALS -->
+
+<section class="section">
+
+    <p class="eyebrow">
+        EMPLOYMENT SIGNALS
+    </p>
+
+    <h2>Positive mentions</h2>
+
+    {% if analysis.positive_signals %}
+
+        <div class="detective-positive-grid">
+
+            {% for signal in analysis.positive_signals %}
+
+            <article class="card detective-positive-card">
+
+                <span class="detective-positive-icon"
+                      aria-hidden="true">
+                    ✓
+                </span>
+
+                <h3>{{ signal.title }}</h3>
+
+                <details>
+
+                    <summary>Supporting text</summary>
+
+                    {% for evidence in signal.evidence %}
+
+                    <blockquote class="detective-excerpt">
+
+                        {{ evidence.excerpt }}
+
+                    </blockquote>
+
+                    {% endfor %}
+
+                </details>
+
+                <small>
+                    Mention detected — not verified.
+                </small>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card detective-empty">
+
+            <p>
+                No configured positive patterns
+                were detected in the listing.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- EMPLOYER QUESTIONS -->
+
+<section class="section">
+
+    <p class="eyebrow">
+        INTERVIEW INTELLIGENCE
+    </p>
+
+    <h2>Questions and next steps</h2>
+
+    <p class="muted">
+        Use these suggestions to clarify
+        the opportunity before making a decision.
+    </p>
+
+    {% if analysis.questions %}
+
+        <div class="card detective-questions">
+
+            {% for question in analysis.questions %}
+
+            <div class="detective-question">
+
+                <span class="detective-question-number">
+
+                    {{ "%02d"|format(loop.index) }}
+
+                </span>
+
+                <div>
+
+                    <small>{{ question.category }}</small>
+
+                    <p>{{ question.text }}</p>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="card detective-empty">
+
+            <p>
+                No additional questions were
+                generated by the current rules.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- ANALYSIS METHODOLOGY -->
+
+<section class="section card detective-methodology">
+
+    <details>
+
+        <summary>Analysis methodology</summary>
+
+        <p>
+            {{ analysis.methodology }}
+        </p>
+
+        <p>
+            Rule version:
+            {{ analysis.version }}
+        </p>
+
+        <p>
+            Source fingerprint:
+        </p>
+
+        <code>{{ analysis.source_hash }}</code>
+
+        <p>
+            Findings are generated from the saved
+            job description. No external employer
+            investigation or independent verification
+            has been performed.
+        </p>
+
+        <p>
+            Missing information may be available
+            elsewhere in the recruitment process.
+        </p>
+
+    </details>
+
+</section>
+
+{% endif %}
+
+{% elif opportunities %}
+
+<section class="card detective-empty detective-welcome">
+
+    <div class="detective-empty-symbol"
+         aria-hidden="true">
+        ◎
+    </div>
+
+    <h2>Every opportunity deserves a closer look.</h2>
+
+    <p class="muted">
+        Select a saved job to uncover potential
+        concerns, information gaps and questions
+        worth asking.
+    </p>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

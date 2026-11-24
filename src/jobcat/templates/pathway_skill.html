@@ -1,0 +1,118 @@
+
+<details class="card pathway-skill">
+
+    <summary>
+
+        <div class="pathway-skill-heading">
+
+            <span class="pathway-skill-symbol
+                         skill-{{ skill.status }}"
+                  aria-hidden="true">
+
+                {% if skill.status == "confirmed" %}
+                    ✓
+                {% elif skill.status == "unreviewed" %}
+                    ◇
+                {% elif skill.status == "needs_clarification" %}
+                    !
+                {% else %}
+                    ○
+                {% endif %}
+
+            </span>
+
+            <strong>{{ skill.name }}</strong>
+
+        </div>
+
+        <span class="pathway-skill-status
+                     skill-{{ skill.status }}">
+
+            {% if skill.status == "confirmed" %}
+
+                Confirmed
+
+            {% elif skill.status == "unreviewed" %}
+
+                Needs review
+
+            {% elif skill.status == "needs_clarification" %}
+
+                Clarification needed
+
+            {% else %}
+
+                Not evidenced
+
+            {% endif %}
+
+        </span>
+
+    </summary>
+
+    <div class="pathway-skill-body">
+
+        {% if skill.evidence %}
+
+            <small>SUPPORTING PROFESSIONAL EVIDENCE</small>
+
+            {% for evidence in skill.evidence %}
+
+                <div class="pathway-evidence">
+
+                    <small>{{ evidence.source }}</small>
+
+                    <blockquote>
+                        {{ evidence.excerpt }}
+                    </blockquote>
+
+                    <small>
+                        Detected term:
+                        {{ evidence.matched_term }}
+                    </small>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="muted">
+
+                No accepted supporting evidence
+                was identified for this capability.
+                You may still possess this skill.
+
+            </p>
+
+        {% endif %}
+
+        {% if skill.review_note %}
+
+            <div class="pathway-review-note">
+
+                <small>YOUR REVIEW NOTES</small>
+
+                <p>{{ skill.review_note }}</p>
+
+            </div>
+
+        {% endif %}
+
+        {% if skill.status == "not_evidenced" %}
+
+            <a href="{{ url_for('evidence_vault') }}">
+                Document existing experience
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('career_dna') }}">
+                Review in Career DNA
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</details>

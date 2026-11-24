@@ -66,7 +66,7 @@ def test_legacy_database_migrates_without_losing_records(tmp_path: Path):
         assert len(profile["stable_id"]) == 32
         assert connection.execute(
             "SELECT MAX(version) FROM schema_migrations"
-        ).fetchone()[0] == 2
+        ).fetchone()[0] == migrations.LATEST_SCHEMA_VERSION
         assert connection.execute("SELECT COUNT(*) FROM skills").fetchone()[0] == 0
     finally:
         connection.close()
@@ -183,7 +183,7 @@ def test_failed_pending_migration_rolls_back_all_changes(tmp_path, monkeypatch):
 
     monkeypatch.setattr(
         migrations, "MIGRATIONS",
-        (*migrations.MIGRATIONS, (3, "injected_failure", fail_after_writing)),
+        (*migrations.MIGRATIONS, (migrations.LATEST_SCHEMA_VERSION + 1, "injected_failure", fail_after_writing)),
     )
     with pytest.raises(RuntimeError, match="Injected migration failure"):
         connect(path)
@@ -192,6 +192,31 @@ def test_failed_pending_migration_rolls_back_all_changes(tmp_path, monkeypatch):
         assert old.execute(
             "SELECT name FROM sqlite_master WHERE name IN ('schema_migrations', 'jobs', 'partial_change')"
         ).fetchall() == []
+
+
+def test_version_two_database_upgrades_without_losing_records(tmp_path):
+    path = tmp_path / "version-two.sqlite3"
+    with sqlite3.connect(path) as old:
+        old.execute(
+            "CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, "
+            "applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+        )
+        for version, name, apply in migrations.MIGRATIONS[:2]:
+            apply(old, SCHEMA)
+            old.execute(
+                "INSERT INTO schema_migrations (version, name) VALUES (?, ?)",
+                (version, name),
+            )
+        old.execute(
+            "INSERT INTO jobs (id, title, company, url) "
+            "VALUES (7, 'Researcher', 'Example', 'https://example.test/7')"
+        )
+
+    with database(path) as upgraded:
+        assert upgraded.execute("SELECT title FROM jobs WHERE id=7").fetchone()[0] == "Researcher"
+        assert migrations.get_schema_version(upgraded) == migrations.LATEST_SCHEMA_VERSION
+        assert upgraded.execute("SELECT COUNT(*) FROM job_investigations").fetchone()[0] == 0
+        assert upgraded.execute("SELECT COUNT(*) FROM career_preferences").fetchone()[0] == 0
 
 
 def test_schema_validation_failure_rolls_back_pending_migrations(tmp_path, monkeypatch):
@@ -241,8 +266,8 @@ def test_concurrent_first_open_serializes_migrations(tmp_path, monkeypatch):
         first = pool.submit(open_database)
         assert started.wait(timeout=10)
         second = pool.submit(open_database, True)
-        assert first.result(timeout=20) == 2
-        assert second.result(timeout=20) == 2
+        assert first.result(timeout=20) == len(original)
+        assert second.result(timeout=20) == len(original)
 
 
 def test_invalid_migration_history_fails_closed(tmp_path):

@@ -1,0 +1,642 @@
+
+{% extends "base.html" %}
+
+{% block title %}Opportunity Comparison{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+
+<section class="comparison-header">
+
+    <div>
+
+        <p class="eyebrow">
+            DECISION INTELLIGENCE
+        </p>
+
+        <h1>Choose wisely.</h1>
+
+        <p class="muted">
+            Compare opportunities, understand trade-offs
+            and decide where your time belongs.
+        </p>
+
+    </div>
+
+    <div class="comparison-emblem" aria-hidden="true">
+
+        <svg
+            viewBox="0 0 48 48"
+            width="36"
+            height="36"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+        >
+            <rect x="5" y="8" width="16" height="32" rx="4"/>
+            <rect x="27" y="8" width="16" height="32" rx="4"/>
+            <path d="M10 16h6M10 23h6M10 30h6"/>
+            <path d="M32 16h6M32 23h6M32 30h6"/>
+        </svg>
+
+    </div>
+
+</section>
+
+
+<!-- OPPORTUNITY SELECTION -->
+
+<section class="card comparison-selector">
+
+    <p class="eyebrow">
+        YOUR SHORTLIST
+    </p>
+
+    <h2>Select opportunities</h2>
+
+    <p class="muted">
+        Choose between two and {{ max_opportunities }}
+        saved opportunities to compare.
+    </p>
+
+    {% if opportunities|length >= 2 %}
+
+        <form
+            method="get"
+            action="{{ url_for('comparison.dashboard') }}"
+            id="comparison-form"
+        >
+
+            <fieldset class="comparison-fieldset">
+
+                <legend class="sr-only">
+                    Opportunities to compare
+                </legend>
+
+                <div class="comparison-options">
+
+                    {% for opportunity in opportunities %}
+
+                        <label class="comparison-option">
+
+                            <input
+                                type="checkbox"
+                                name="job_id"
+                                value="{{ opportunity.id }}"
+                                {% if opportunity.id in selected_ids %}
+                                    checked
+                                {% endif %}
+                            >
+
+                            <span class="comparison-option-content">
+
+                                <strong>
+                                    {{ opportunity.title }}
+                                </strong>
+
+                                <span>
+                                    {{ opportunity.company }}
+                                </span>
+
+                                <small>
+
+                                    {% if opportunity.remote %}
+
+                                        Marked remote
+
+                                    {% else %}
+
+                                        {{ opportunity.location
+                                           or "Location not recorded" }}
+
+                                    {% endif %}
+
+                                </small>
+
+                            </span>
+
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+            </fieldset>
+
+            <div class="comparison-selection-footer">
+
+                <span
+                    id="comparison-selection-count"
+                    role="status"
+                    aria-live="polite"
+                >
+                    {{ selected_ids|length }}
+                    of {{ max_opportunities }} selected
+                </span>
+
+                <div class="comparison-actions">
+
+                    <a
+                        class="button secondary"
+                        href="{{ url_for('comparison.dashboard') }}"
+                    >
+                        Clear selection
+                    </a>
+
+                    <button
+                        type="submit"
+                        id="comparison-submit"
+                    >
+                        Compare opportunities
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p
+                id="comparison-selection-error"
+                class="comparison-error"
+                role="alert"
+                hidden
+            ></p>
+
+        </form>
+
+    {% else %}
+
+        <div class="comparison-empty">
+
+            <h3>Your shortlist needs more opportunities.</h3>
+
+            <p class="muted">
+                Save at least two jobs before starting
+                a comparison.
+            </p>
+
+            <a
+                class="button"
+                href="{{ url_for('jobs') }}"
+            >
+                Explore opportunities
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+{% if comparison %}
+
+<!-- COMPARISON OVERVIEW -->
+
+<section class="section">
+
+    <p class="eyebrow">
+        OPPORTUNITY OVERVIEW
+    </p>
+
+    <h2>Your selected opportunities</h2>
+
+    <div class="comparison-overview">
+
+        {% for opportunity in comparison.opportunities %}
+
+            <article class="card comparison-profile">
+
+                <small class="comparison-letter">
+                    OPPORTUNITY {{ loop.index }}
+                </small>
+
+                <h3>{{ opportunity.title }}</h3>
+
+                <p class="muted">
+                    {{ opportunity.company }}
+                </p>
+
+                <div class="comparison-compensation">
+
+                    <small>Recorded compensation</small>
+
+                    <strong>
+                        {{ opportunity.compensation.display }}
+                    </strong>
+
+                    <small>
+                        Pay period:
+                        {{ opportunity.compensation.pay_period }}
+                    </small>
+
+                </div>
+
+                <div class="comparison-location">
+
+                    {{ opportunity.work_arrangement.display }}
+
+                </div>
+
+                <div class="comparison-profile-actions">
+
+                    <a
+                        class="button secondary"
+                        href="{{ url_for(
+                            'job',
+                            job_id=opportunity.id
+                        ) }}"
+                    >
+                        View listing
+                    </a>
+
+                    <a
+                        class="button secondary"
+                        href="{{ url_for(
+                            'detective.dashboard',
+                            job_id=opportunity.id
+                        ) }}"
+                    >
+                        Investigate
+                    </a>
+
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- IMPORTANT CONTEXT -->
+
+<div class="comparison-disclaimer">
+
+    <strong>Different does not mean better.</strong>
+
+    <p>
+        Jobcat compares recorded information and
+        detected listing language. It does not rank
+        employers, predict hiring outcomes or
+        independently verify employment claims.
+    </p>
+
+</div>
+
+
+<!-- COMPARISON MATRIX -->
+
+<section class="section">
+
+    <div class="comparison-section-heading">
+
+        <div>
+
+            <p class="eyebrow">
+                SIDE-BY-SIDE INTELLIGENCE
+            </p>
+
+            <h2>The comparison matrix</h2>
+
+        </div>
+
+        <label class="comparison-toggle">
+
+            <input
+                type="checkbox"
+                id="comparison-differences"
+            >
+
+            Show differences only
+
+        </label>
+
+    </div>
+
+    <p class="muted">
+        On smaller screens, scroll horizontally
+        to view all selected opportunities.
+    </p>
+
+    <div
+        class="card comparison-table-wrapper"
+        tabindex="0"
+        role="region"
+        aria-label="Opportunity comparison table"
+    >
+
+        <table class="comparison-table">
+
+            <caption class="sr-only">
+                Side-by-side comparison of selected jobs
+            </caption>
+
+            <thead>
+
+                <tr>
+
+                    <th scope="col">
+                        Comparison criteria
+                    </th>
+
+                    {% for opportunity in comparison.opportunities %}
+
+                        <th scope="col">
+
+                            <span class="comparison-column-number">
+                                {{ loop.index }}
+                            </span>
+
+                            <strong>
+                                {{ opportunity.title }}
+                            </strong>
+
+                            <small>
+                                {{ opportunity.company }}
+                            </small>
+
+                        </th>
+
+                    {% endfor %}
+
+                </tr>
+
+            </thead>
+
+            {% for group in comparison.matrix %}
+
+                <tbody class="comparison-table-group">
+
+                    <tr class="comparison-group-heading">
+
+                        <th
+                            scope="rowgroup"
+                            colspan="{{ comparison.opportunity_count + 1 }}"
+                        >
+                            {{ group.title }}
+                        </th>
+
+                    </tr>
+
+                    {% for row in group.rows %}
+
+                        <tr class="comparison-data-row">
+
+                            <th scope="row">
+                                {{ row.label }}
+                            </th>
+
+                            {% for cell in row.cells %}
+
+                                <td
+                                    class="comparison-cell
+                                           comparison-cell-{{ cell.status }}"
+                                    data-comparison-value="{{ cell.display }}"
+                                >
+
+                                    {{ cell.display }}
+
+                                </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <p
+        id="comparison-no-differences"
+        class="muted"
+        hidden
+    >
+        No differences were detected in the displayed
+        comparison fields.
+    </p>
+
+</section>
+
+
+<!-- DECISION CONSIDERATIONS -->
+
+<section class="section">
+
+    <p class="eyebrow">
+        DECISION SUPPORT
+    </p>
+
+    <h2>What deserves your attention?</h2>
+
+    <div class="comparison-considerations">
+
+        {% for item in comparison.considerations %}
+
+            <article class="card comparison-consideration">
+
+                <small>{{ item.category }}</small>
+
+                <p>{{ item.text }}</p>
+
+                {% if item.job_id %}
+
+                    <a href="{{ url_for(
+                        'detective.dashboard',
+                        job_id=item.job_id
+                    ) }}">
+                        Review supporting analysis
+                    </a>
+
+                {% endif %}
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- EMPLOYER QUESTIONS -->
+
+<section class="section">
+
+    <div class="comparison-section-heading">
+
+        <div>
+
+            <p class="eyebrow">
+                INTERVIEW INTELLIGENCE
+            </p>
+
+            <h2>Questions worth asking</h2>
+
+        </div>
+
+        {% if comparison.questions %}
+
+            <button
+                type="button"
+                class="secondary"
+                id="comparison-copy-questions"
+                hidden
+            >
+                Copy questions
+            </button>
+
+        {% endif %}
+
+    </div>
+
+    {% if comparison.questions %}
+
+        <div class="card comparison-questions"
+             id="comparison-question-list">
+
+            {% for question in comparison.questions %}
+
+                <article class="comparison-question">
+
+                    <span class="comparison-question-number">
+
+                        {{ "%02d"|format(loop.index) }}
+
+                    </span>
+
+                    <div>
+
+                        <small>
+                            {{ question.category }}
+                        </small>
+
+                        <p class="comparison-question-text">
+                            {{ question.text }}
+                        </p>
+
+                        <div class="comparison-question-tags">
+
+                            {% for opportunity in question.opportunities %}
+
+                                <span class="comparison-question-tag">
+
+                                    {{ opportunity.title }}
+                                    — {{ opportunity.company }}
+
+                                </span>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        <p
+            id="comparison-copy-status"
+            role="status"
+            aria-live="polite"
+            class="muted"
+        ></p>
+
+    {% else %}
+
+        <div class="card comparison-empty">
+
+            <p>
+                No additional questions were generated
+                by the current analysis rules.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- METHODOLOGY -->
+
+<section class="card comparison-methodology">
+
+    <details>
+
+        <summary>How this comparison works</summary>
+
+        <p>{{ comparison.methodology }}</p>
+
+        <p>
+            Comparison engine version:
+            {{ comparison.version }}
+        </p>
+
+        <p>
+            Unknown information is not treated as zero.
+            A missing benefit mention does not establish
+            that the employer does not provide that benefit.
+        </p>
+
+        <p>
+            Compensation amounts are not ranked because
+            pay periods and compensation structures
+            may differ.
+        </p>
+
+        <p>
+            Detected concerns may include dismissed findings.
+            Consult the human investigation section
+            for review status.
+        </p>
+
+        <p>
+            The final decision belongs to you.
+        </p>
+
+    </details>
+
+</section>
+
+{% elif opportunities|length >= 2 %}
+
+<section class="card comparison-welcome">
+
+    <div class="comparison-welcome-symbol"
+         aria-hidden="true">
+        ◫
+    </div>
+
+    <h2>Clarity before commitment.</h2>
+
+    <p class="muted">
+        Select your shortlisted opportunities to
+        understand their differences before investing
+        your time in applications.
+    </p>
+
+</section>
+
+{% endif %}
+
+<script
+    src="{{ url_for(
+        'static',
+        filename='comparison.js'
+    ) }}"
+    defer
+></script>
+
+{% endblock %}

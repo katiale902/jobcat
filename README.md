@@ -1,39 +1,264 @@
+
 # 🐈 Jobcat
 
 **See beyond your resume.**
 
-Jobcat is a local-first personal career intelligence platform. Its current
-browser dashboard and command-line assistant organize a job search, compare
-saved roles with your experience, and prepare application drafts. **You stay in
-control of every application.** Career DNA and evidence-linked opportunity
-discovery are being built incrementally on this foundation. Jobcat also
-supports an explicitly configured private, single-user Railway pilot.
+Jobcat is a local-first personal career intelligence platform built around a simple idea: your next career should be informed by evidence, not limited by your last job title.
 
-> Jobcat never submits an application. You review and approve each draft, then
-> submit it yourself on the employer's official website.
+The browser workspace and command-line assistant combine job-search organization, professional evidence, opportunity analysis, career discovery, and human-controlled application preparation.
 
-## Features
+> Evidence before inference. Privacy by design. Human agency by default.
 
-- Save jobs manually or import jobs from user-configured public/authorized
-  JSON feeds; filter by keywords, remote availability, country, experience,
-  and employment type.
-- Import PDF, DOCX, and text resumes in the browser, and maintain a local
-  career profile.
-- Compare a job description with an imported resume using a transparent,
-  estimate-only keyword score.
-- Create editable resume and cover-letter drafts using only information from
-  the job listing and your own resume.
-- Store drafts, follow-ups, interviews, rejections, and user-confirmed
-  submissions in a local SQLite database.
-- Review the employer, official application link, resume, cover letter, and
-  any answers before approving a draft.
-- Use a responsive light/dark dashboard with a six-stage application board,
-  favorites, interview notes, follow-up reminders, data export and deletion.
+---
 
-Jobcat does not scrape job boards, use paid AI, invent qualifications, or
-submit applications automatically.
+## About Jobcat
 
-## Install
+Traditional job platforms focus on matching candidates to vacancies.
+
+Jobcat takes a different approach.
+
+It is designed to help individuals understand their professional capabilities, uncover alternative career pathways, investigate employment opportunities, identify development areas, and make informed career decisions.
+
+Jobcat is not designed to replace human judgment. It is designed to strengthen it.
+
+---
+
+## Core Features
+
+- Personal career dashboard
+- Professional profile management
+- PDF, DOCX, and text resume imports
+- Manual job capture
+- Authorized job-feed integration
+- Transparent resume-to-job matching
+- Editable resume and cover-letter drafts
+- Application tracking
+- Interview preparation
+- Follow-up reminders
+- Favorite opportunities
+- Light and dark appearance
+- Local SQLite storage
+- Personal data export and deletion
+- Explicit human approval before application submission
+
+Jobcat never submits applications automatically.
+
+Users review and approve their application materials before submitting them independently through the employer's official website.
+
+---
+
+## Career Intelligence Workspace
+
+The following modules are being integrated into the development version of Jobcat.
+
+Code has been prepared for these features, but combined runtime, integration, and deployment verification remain pending.
+
+### 🧬 Career DNA
+
+Discover the capabilities hidden within your professional experience.
+
+- Professional skill extraction
+- Cross-industry capability mapping
+- Transferable skill suggestions
+- Professional evidence excerpts
+- User-confirmed skill reviews
+- Skill correction and dismissal
+- Explainable capability analysis
+
+Career DNA distinguishes detected skills from user-confirmed capabilities.
+
+### ◈ Evidence Vault
+
+Build a structured collection of professional evidence.
+
+- Employment experience
+- Educational achievements
+- Certifications
+- Professional projects
+- Training
+- Volunteer experience
+- Work samples
+- Professional accomplishments
+- Suggested skill connections
+
+Professional claims should be supported by evidence rather than assumptions.
+
+### ⊙ Job Detective
+
+Investigate opportunities before committing to them.
+
+- Potential recruitment warning signs
+- Compensation transparency
+- Employment information gaps
+- Workplace expectation indicators
+- Positive employment signals
+- Supporting listing excerpts
+- Suggested employer questions
+- Persistent investigation records
+- Human review of detected concerns
+
+Job Detective identifies language patterns and potential concerns. It does not independently determine whether an employer is fraudulent.
+
+### ◫ Opportunity Comparison
+
+Compare employment opportunities side by side.
+
+- Compare two to four saved opportunities
+- Compensation comparison
+- Work arrangement comparison
+- Employment benefit indicators
+- Listing transparency
+- Recruitment concerns
+- Reviewed investigation findings
+- Unanswered employer questions
+- Decision considerations
+
+Unknown information remains unknown rather than being automatically classified as negative.
+
+### ✳ Hidden Career Discovery
+
+Explore professional possibilities beyond your current job title.
+
+- Curated career pathways
+- Cross-industry career exploration
+- Confirmed skill connections
+- Unreviewed professional capabilities
+- Core evidence gaps
+- Suggested development roadmaps
+- Portfolio project recommendations
+- Alternative job-search titles
+
+The initial catalog contains 15 illustrative career pathways.
+
+Career discovery uses professional evidence rather than hiring probabilities or independently verified occupational qualifications.
+
+### ⇄ Reverse Job Matching
+
+Evaluate whether an employer meets your expectations.
+
+- Minimum compensation preferences
+- Preferred work arrangements
+- Maximum weekly working hours
+- Employment type preferences
+- Professional priorities
+- Required versus preferred conditions
+- Personal deal-breakers
+- Compatibility explanations
+- Suggested employer questions
+
+Professional qualifications and personal compatibility are evaluated independently.
+
+**Status:** Engine code prepared. Preference persistence, structured job conditions, and browser integration remain under development.
+
+---
+
+## Productivity Workspace
+
+### Focus Mode
+
+Designed to reduce unnecessary distractions and support focused career development.
+
+### Energy Mode
+
+Suggests career-related tasks based on available time and selected energy levels.
+
+### Command Palette
+
+Provides keyboard-driven navigation across the workspace.
+
+### Quick Capture
+
+Allows users to save opportunities without interrupting their current workflow.
+
+These workspace enhancements are pending integration verification.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| Python | Backend and analysis engines |
+| Flask | Browser application |
+| SQLite | Local database |
+| Jinja | Server-rendered templates |
+| HTML | Interface structure |
+| CSS | Responsive visual design |
+| JavaScript | Browser interactions |
+| GitHub | Source control |
+| Railway | Optional private hosting |
+| GitHub OAuth | Hosted authentication |
+| Pytest | Automated testing |
+
+The current intelligence modules do not require an external AI service.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Jobcat Workspace] --> B[Flask Application]
+    C[Command Line Interface] --> D[Application Services]
+    B --> D
+    D --> E[(SQLite Database)]
+    D --> F[Professional Intelligence]
+    D --> G[Opportunity Intelligence]
+
+    F --> H[Career DNA]
+    F --> I[Evidence Vault]
+    F --> J[Career Discovery]
+
+    G --> K[Job Detective]
+    G --> L[Opportunity Comparison]
+    G -. In Development .-> M[Reverse Matching]
+
+    J -. Planned .-> N[Proof of Skill]
+    D -. Planned .-> O[Career Simulator]
+    D -. Planned .-> P[Rejection Lab]
+    D -. Planned .-> Q[Market Radar]
+    D -. Planned .-> R[Application ROI]
+```
+
+The diagram represents the intended architecture rather than a verified deployment topology.
+
+Persistent evidence relationships across all analysis findings remain under development.
+
+---
+
+## Design Principles
+
+### Evidence Before Inference
+
+Professional recommendations should be grounded in available information.
+
+### Explainable Intelligence
+
+Analysis should provide supporting evidence, transparent rules, and understandable limitations.
+
+### Human Agency
+
+The user remains responsible for every career decision and application submission.
+
+### Privacy by Design
+
+Professional information should remain within the user's configured Jobcat environment.
+
+### Unknown Is Not Negative
+
+Missing evidence does not establish that a skill, benefit, or employment condition is absent.
+
+### No Fabricated Qualifications
+
+Jobcat must never invent professional experience, education, certifications, or achievements.
+
+### Accessible Productivity
+
+The workspace is designed around clarity, reduced cognitive overload, responsive layouts, and keyboard navigation.
+
+---
+
+## Installation
 
 Requires Python 3.11 or newer.
 
@@ -43,248 +268,668 @@ jobcat setup
 jobcat-web
 ```
 
-Open `http://127.0.0.1:8765` on the same machine. The browser dashboard binds
-only to loopback and is designed for one trusted local user. In **Profile**,
-upload a resume; in **Jobs**, refresh the authorized Remote OK feed or save a
-job manually. Select a role, prepare and edit the draft, review the saved
-materials, type `APPROVE`, then open the application page and submit it
-yourself. Type `SUBMITTED` only after you have done so. Use **Board** for
-later outcomes and **Your data** to export or delete local records.
+Open:
 
-The board stages are Saved, Drafting, Applied, Interviewing, Offer, and
-Rejected. Reminders appear on the home page; they do not send notifications.
-The profile is stored independently and does not automatically alter the
-imported resume or generated materials. Filters work on saved jobs; salary
-filtering uses the feed's numeric values without currency conversion, and
-excludes listings without salary information.
-
-### Running and deployment
-
-The default dashboard is local-only: do not bind it to a public interface,
-publish port 8765, or expose it through a proxy or tunnel. Its temporary signed
-session cookie is reset when the server restarts. For an authenticated hosted
-pilot, use the separate Railway mode described below. Multi-user deployment is
-not supported.
-
-### Private Railway pilot
-
-This mode is for **one trusted GitHub account**, not a shared or multi-user
-service. Railway terminates HTTPS; the app checks the configured public host and
-the HTTPS protocol header set by Railway's public proxy. Do not allow untrusted
-services in the same Railway private network to access the application port:
-they could bypass that proxy. Run a single instance with the provided
-`railway.toml`. GitHub sign-in uses OAuth state and PKCE, restricts access to
-one numeric GitHub account ID, and stores no GitHub access token. The secure
-session expires after 12 hours and sign-out revokes it on the server.
-
-1. In Railway, create a service from this repository and attach a volume
-   mounted at `/data`. Generate an HTTPS Railway domain. The service will not
-   start in Railway without the settings below.
-2. Register a GitHub **OAuth App** with its homepage set to the HTTPS Railway
-   origin and its authorization callback URL set to
-   `https://YOUR-DOMAIN/auth/github/callback`. Generate a client secret.
-3. Set these Railway service variables (not in the repository):
-   - `JOBCAT_MODE`: `railway`
-   - `JOBCAT_PUBLIC_URL`: the exact HTTPS origin, e.g.
-     `https://YOUR-DOMAIN`, with no trailing slash
-   - `JOBCAT_HOME`: `/data/jobcat`
-   - `JOBCAT_GITHUB_CLIENT_ID` and `JOBCAT_GITHUB_CLIENT_SECRET`: from the OAuth App
-   - `JOBCAT_GITHUB_USER_ID`: the allowed account's numeric GitHub ID
-     (`katiale902` is `180685457`); do not use a username
-   - `JOBCAT_SECRET_KEY`: a unique cryptographically random secret of at
-     least 32 characters, generated with a password manager; keep it private
-
-   Railway supplies `RAILWAY_VOLUME_MOUNT_PATH` automatically. The application
-   refuses to start unless its data directory is within that volume. Keep the
-   secret stable across restarts; rotate it to invalidate all sessions.
-4. In the service's **Backups** settings, enable the daily and weekly volume
-   backup schedules and check that backups are being created. Backups have
-   separate storage charges and remain in the same Railway project and
-   environment. Railway currently retains daily backups for 6 days and weekly
-   backups for 27 days; check its current
-   [backup documentation](https://docs.railway.com/volumes/backups).
-   Snapshots are crash-consistent, not coordinated with application writes.
-   To restore, use Railway's backup restore flow, then verify the app and data;
-   rotate `JOBCAT_SECRET_KEY` after restoring to invalidate restored sessions.
-   Test recovery before relying on backups. Exported JSON is an additional
-   sensitive copy, not an automatic restore mechanism.
-5. Redeploy after configuring the variables and volume. Sign in with the allowed
-   account, verify another account is rejected, and try the full workflow with
-   non-sensitive sample data before importing a real resume. Enable two-factor
-   authentication on the GitHub account and restrict Railway project access.
-
-Railway stores the database and volume backups and manages their encryption
-keys; this is not end-to-end encryption. The deployment and backups are not
-created or enabled by the repository alone. Anyone with sufficient Railway
-project access can access the data or configuration. The hosted app should
-only be accessed through its configured HTTPS domain.
-
-For development and tests:
-
-```console
-python -m pip install -e '.[test,hosted]'
-pytest
+```text
+http://127.0.0.1:8765
 ```
 
-By default, Jobcat stores its SQLite database and private records in
-`~/.jobcat/`. Set `JOBCAT_HOME` to use another local directory (useful for
-backups or a separate profile). This directory can contain sensitive
-information and should not be shared.
+The default browser dashboard binds only to loopback and is designed for one trusted local user.
 
-## Quick start
+Do not expose the local dashboard through a public interface, proxy, or tunnel.
+
+---
+
+## Getting Started
+
+1. Create your professional profile.
+2. Import your resume.
+3. Save an employment opportunity.
+4. Review the job description.
+5. Compare the opportunity against your resume.
+6. Prepare and edit your application materials.
+7. Review every detail.
+8. Type `APPROVE` to approve the draft.
+9. Submit the application yourself.
+10. Type `SUBMITTED` after completing the submission.
+11. Track the outcome in your application board.
+
+Application approval is not application submission.
+
+---
+
+## Application Board
+
+Jobcat organizes opportunities into six stages:
+
+| Stage | Description |
+| --- | --- |
+| Saved | Opportunity collected for review |
+| Drafting | Application materials being prepared |
+| Applied | User-confirmed submission |
+| Interviewing | Interview process underway |
+| Offer | Employment offer received |
+| Rejected | Opportunity marked unsuccessful |
+
+Follow-up reminders appear within the dashboard.
+
+External reminder notifications are not currently supported.
+
+The career profile is stored independently and does not automatically modify imported resumes or generated application materials.
+
+---
+
+## Command Line Interface
+
+Jobcat includes a command-line interface for managing professional information and employment opportunities.
+
+### Save an opportunity
 
 ```console
-# Save a job using its official application link
-jobcat jobs add --title "Python Engineer" --company "Example Co" \
-  --url "https://employer.example/jobs/123" --description "Python, SQL, APIs" \
-  --remote --country Canada --experience mid --employment-type full-time
+jobcat jobs add --title "Python Engineer" --company "Example Co" --url "https://employer.example/jobs/123" --description "Python, SQL, APIs" --remote --country Canada --experience mid --employment-type full-time
+```
 
-# Import a UTF-8 plain-text resume. The source file is never modified.
+### Import a resume
+
+```console
 jobcat resume import ./my-resume.txt
+```
 
-# Compare, prepare, and inspect drafts (all local)
+### Compare an opportunity
+
+```console
 jobcat match 1
+```
+
+### Prepare an application
+
+```console
+jobcat prepare 1
+```
+
+### Prepare an application with an answer
+
+```console
 jobcat prepare 1 --answer "Why this role?=Add your own truthful answer"
+```
+
+### Review application materials
+
+```console
 jobcat review 1
+```
 
-# After review displays all materials, explicitly approve by typing APPROVE.
-# Then open the employer page and submit manually:
+### Open an approved application
+
+```console
 jobcat apply 1
+```
 
-# Track outcomes and follow-ups
+The user must submit the application independently.
+
+### Confirm manual submission
+
+```console
+jobcat track confirm-submitted 1
+```
+
+### Track application outcomes
+
+```console
 jobcat track update 1 --status interview --follow-up-date 2026-12-01
 jobcat track list
 jobcat stats
 ```
 
-`jobcat review` approval is not submission. `jobcat apply` requires an approved
-draft, asks before opening the official URL, and records a submission only
-after you type `SUBMITTED` to confirm that you submitted it yourself.
-Alternatively, `jobcat track confirm-submitted <job-id>` records a submission
-only after the same explicit confirmation and only for an approved draft.
+---
 
-### Job feeds
+## Available Commands
 
-Jobcat does not scrape websites. Add only a public API or JSON feed you are
-authorized to use:
-
-```console
-jobcat sources add remoteok
-jobcat search "engineer" --remote --country Canada --experience mid \
-  --employment-type full-time
-jobcat sources list
-```
-
-A built-in Remote OK public API adapter imports real current listings without
-an API key. Jobcat keeps the API-provided apply URL distinct from the Remote OK
-listing URL and displays the source attribution with each saved job. Follow
-Remote OK's API terms, which require a link back to its listing and source
-credit; verify the destination before applying.
-
-You can also configure another authorized feed. It must return either a JSON
-list or an object containing a `jobs` list.
-Each item should include `title`, `company` (or `company_name`), and the
-application `url`, `application_url`, or `apply_url`. Optional fields include
-`id`, `description`, `location`, `remote`, `country`,
-`experience`/`experience_level`, and
-`employment_type`/`job_type`. New jobs are deduplicated by official URL and,
-when present, source plus external ID. No feed is configured by default;
-`jobcat search` explains how to add one. Feed access and any applicable API
-credentials or terms are the user's responsibility.
-
-### Draft editing
-
-`jobcat prepare <job-id> --export-dir ./private-drafts` writes resume and
-cover-letter drafts without overwriting existing files. Edit them locally,
-then save the edits back into Jobcat:
-
-```console
-jobcat prepare 1 --resume-draft ./private-drafts/jobcat-1-resume.txt \
-  --cover-letter-draft ./private-drafts/jobcat-1-cover-letter.txt
-```
-
-Application answers are supplied by you with one or more
-`--answer "question=answer"` options. Jobcat does not fabricate answers.
-
-## Useful commands
-
-Run `jobcat --help` or `<command> --help` for full options.
+Run `jobcat --help` or the relevant command with `--help` for additional options.
 
 | Command | Purpose |
 | --- | --- |
 | `setup` | Initialize the local database |
-| `search [query]` | Fetch configured feeds and filter jobs |
-| `jobs add/list/show/delete` | Manage saved job listings |
-| `match <job-id>` | Explain keyword overlap and gaps against a resume |
-| `resume import/list/show/draft` | Manage local resumes and tailored drafts |
-| `cover-letter <job-id>` | Generate a review-required letter draft |
-| `prepare <job-id>` | Save/edit a complete application draft |
-| `review <job-id>` | Display all materials and require explicit approval |
-| `apply <job-id>` | Open an approved listing for manual submission |
-| `track list/show/update/delete` | Track status, notes, and follow-up dates |
-| `track confirm-submitted <job-id>` | Confirm a submission you completed |
-| `stats` | Summarize local records |
+| `search` | Search configured authorized feeds |
+| `jobs add` | Save an opportunity |
+| `jobs list` | List saved opportunities |
+| `jobs show` | Inspect an opportunity |
+| `jobs delete` | Delete an opportunity |
+| `resume import` | Import a resume |
+| `resume list` | List imported resumes |
+| `resume show` | Inspect resume information |
+| `resume draft` | Prepare a resume draft |
+| `match` | Compare a resume with a job |
+| `cover-letter` | Generate a cover-letter draft |
+| `prepare` | Prepare application materials |
+| `review` | Review and approve materials |
+| `apply` | Open an approved opportunity |
+| `track list` | View tracked applications |
+| `track show` | Inspect a tracked application |
+| `track update` | Update application status |
+| `track delete` | Delete a tracking record |
+| `track confirm-submitted` | Confirm manual submission |
+| `stats` | View application statistics |
 
-## Matching limitations
+---
 
-The score is an **estimate**: the percentage of distinct terms extracted from
-the job title and description that also occur in the resume. Matching terms,
-missing terms, and relevant resume lines are shown for transparency. A missing
-term is not proof that you lack a qualification, and the score is not a hiring
-prediction. Review the job's actual requirements yourself.
+## Authorized Job Feeds
 
-The CLI resume import accepts UTF-8 plain-text files (up to 1 MiB). The browser
-supports UTF-8 text, DOCX, and text-based PDF uploads (up to 5 MiB, with
-extracted text limited to 1 MiB). Scanned PDFs require OCR before import.
-Generated materials are local templates, not legal or career advice. Always
-review and edit them for accuracy before use.
+Jobcat does not scrape websites or bypass platform restrictions.
 
-## Privacy and security
+Only configure public APIs or JSON feeds that you are authorized to use.
 
-- Resume text, application drafts, job records, and tracking data stay in the
-  SQLite database unless you choose to copy/export them. In Railway mode, that
-  database and its backups are stored on Railway, not on your device.
-- Jobcat requests configured feeds and, in Railway mode, GitHub's OAuth and user
-  APIs for sign-in. It does not send resumes or application materials to feed
-  providers or AI services.
-- No AI service, employer passwords, or employer browser cookies are used or
-  stored. The local dashboard uses a signed session cookie; Railway mode also
-  uses GitHub OAuth credentials and a signed, revocable session.
-- Database files, local resume directories, and exported draft files are
-  excluded from Git by default. JSON exports contain private information;
-  keep them and backups private. Deleting database records does not delete
-  original files, exports, backups, or storage snapshots.
-- The dashboard validates Host and Origin headers, requires CSRF tokens
-  on changes, and disables response caching. Other users on the same machine
-  may still access the local dashboard; use local mode only in a trusted environment.
-- Applications are never automatically submitted, and the tool does not
-  bypass CAPTCHAs, logins, or anti-bot protections.
+### Remote OK
 
-## Roadmap
+```console
+jobcat sources add remoteok
+jobcat search "engineer" --remote
+jobcat sources list
+```
 
-- More documented public API adapters and flexible authorized-feed mappings.
-- Optional OCR and richer user-controlled resume editing workflows.
-- Optional integrations only if privacy, consent, and explicit human approval
-  remain enforced.
+The Remote OK adapter imports listings through its public API.
 
-These are ideas, not implemented features.
+Jobcat preserves source attribution and distinguishes the source listing URL from the application URL.
+
+Users are responsible for complying with applicable API terms and verifying application destinations.
+
+### Custom JSON Feeds
+
+Authorized feeds may return a JSON list or an object containing a `jobs` list.
+
+Supported fields include:
+
+- `title`
+- `company`
+- `company_name`
+- `url`
+- `application_url`
+- `apply_url`
+- `id`
+- `description`
+- `location`
+- `remote`
+- `country`
+- `experience`
+- `experience_level`
+- `employment_type`
+- `job_type`
+
+Listings are deduplicated using their application URL and, when available, source-specific external identifiers.
+
+No job feed is configured by default.
+
+---
+
+## Application Draft Editing
+
+Export application drafts:
+
+```console
+jobcat prepare 1 --export-dir ./private-drafts
+```
+
+After editing the exported files, save them back into Jobcat:
+
+```console
+jobcat prepare 1 --resume-draft ./private-drafts/jobcat-1-resume.txt --cover-letter-draft ./private-drafts/jobcat-1-cover-letter.txt
+```
+
+Application answers must be supplied by the user.
+
+Jobcat does not fabricate qualifications or application responses.
+
+---
+
+## Local Storage
+
+By default, Jobcat stores private information in:
+
+```text
+~/.jobcat/
+```
+
+The storage location can be changed using:
+
+```text
+JOBCAT_HOME
+```
+
+The database may contain:
+
+- Career profiles
+- Imported resumes
+- Professional evidence
+- Skill reviews
+- Saved opportunities
+- Application drafts
+- Investigation records
+- Application outcomes
+- Follow-up reminders
+- Feature settings
+
+Keep the database directory private.
+
+Do not commit personal records, resumes, application drafts, database files, or credentials to GitHub.
+
+---
+
+## Private Railway Deployment
+
+Jobcat supports an explicitly configured private, single-user Railway pilot.
+
+This deployment mode is intended for one trusted GitHub account.
+
+Multi-user deployment is not supported.
+
+### Deployment Requirements
+
+- Railway service
+- Persistent Railway volume
+- HTTPS Railway domain
+- GitHub OAuth application
+- Authorized numeric GitHub account ID
+- Cryptographically random application secret
+
+### Persistent Volume
+
+Attach a Railway volume mounted at:
+
+```text
+/data
+```
+
+Configure the Jobcat data directory as:
+
+```text
+/data/jobcat
+```
+
+### GitHub OAuth
+
+Create a GitHub OAuth application.
+
+Set its homepage URL to your Railway HTTPS domain.
+
+Set its authorization callback URL to:
+
+```text
+https://YOUR-DOMAIN/auth/github/callback
+```
+
+### Environment Variables
+
+Configure these variables through Railway's environment settings.
+
+| Variable | Value |
+| --- | --- |
+| `JOBCAT_MODE` | `railway` |
+| `JOBCAT_PUBLIC_URL` | Your exact HTTPS origin |
+| `JOBCAT_HOME` | `/data/jobcat` |
+| `JOBCAT_GITHUB_CLIENT_ID` | GitHub OAuth client ID |
+| `JOBCAT_GITHUB_CLIENT_SECRET` | GitHub OAuth client secret |
+| `JOBCAT_GITHUB_USER_ID` | Authorized numeric GitHub account ID |
+| `JOBCAT_SECRET_KEY` | Unique random secret of at least 32 characters |
+
+Do not store real credentials in this repository.
+
+Railway supplies `RAILWAY_VOLUME_MOUNT_PATH` automatically.
+
+The application refuses to start when its required hosted configuration or persistent storage requirements are not satisfied.
+
+### Hosted Authentication
+
+The hosted authentication design includes:
+
+- GitHub OAuth
+- OAuth state validation
+- PKCE
+- Numeric account authorization
+- Signed session cookies
+- Server-side session revocation
+- Twelve-hour session expiration
+- HTTPS origin validation
+
+GitHub access tokens are not retained.
+
+Railway terminates HTTPS through its public proxy.
+
+Do not allow untrusted services within the Railway private network to access the application port directly.
+
+Use a single application instance with the provided `railway.toml`.
+
+Keep the application secret stable across restarts. Rotate it when existing sessions need to be invalidated.
+
+Enable two-factor authentication on the authorized GitHub account and restrict Railway project access.
+
+### Backups
+
+Configure Railway volume backups through the service settings.
+
+Review the current Railway documentation for backup availability, retention, pricing, and restoration:
+
+https://docs.railway.com/volumes/backups
+
+Volume snapshots are crash-consistent and are not coordinated with individual application writes.
+
+After restoring a backup:
+
+- Verify database integrity.
+- Verify application functionality.
+- Rotate the application secret.
+- Confirm authentication behavior.
+- Review restored professional information.
+
+Test recovery using synthetic information before relying on backups.
+
+JSON exports are sensitive additional copies, not automatic database restoration mechanisms.
+
+Railway manages hosted storage and encryption keys. This is not end-to-end encryption.
+
+Anyone with sufficient Railway project access may be able to access stored information or configuration.
+
+---
+
+## Privacy and Security
+
+Jobcat is designed around user-controlled professional information.
+
+Security mechanisms include:
+
+- Local-only binding by default
+- Host header validation
+- Origin validation
+- CSRF protection
+- Signed session cookies
+- Content Security Policy
+- Response cache restrictions
+- Clickjacking protection
+- Parameterized database queries
+- Explicit application approval
+- User-controlled data export
+- User-controlled record deletion
+
+Hosted deployments additionally use configured authentication and HTTPS protections.
+
+### Privacy Commitments
+
+Jobcat does not intentionally:
+
+- Sell professional information
+- Send resumes to job-feed providers
+- Send application materials to external AI services
+- Store employer passwords
+- Store employer browser cookies
+- Automatically submit applications
+- Bypass CAPTCHAs
+- Bypass website authentication
+- Circumvent anti-bot protections
+- Fabricate professional qualifications
+
+Jobcat may communicate with authorized job-feed providers and GitHub authentication services when those features are configured.
+
+Professional evidence and analysis records may contain sensitive information.
+
+New module export and deletion coverage must be verified before production use.
+
+Deleting database records does not delete:
+
+- Original uploaded files
+- Previously exported information
+- External backups
+- Storage snapshots
+- Copies stored outside Jobcat
+
+Local mode is intended for a trusted machine. Other users with access to that machine may be able to access the local dashboard.
+
+---
+
+## Analysis Methodology
+
+Jobcat prioritizes transparent, versioned analysis rather than unexplained predictions.
+
+### Resume Matching
+
+The original resume-matching engine estimates keyword overlap between a resume and a job description.
+
+A matching score is not a hiring probability.
+
+Missing keywords do not establish that a candidate lacks a qualification.
+
+### Career Intelligence
+
+Professional capabilities are classified according to available evidence and user review.
+
+Detected capabilities are not independently verified qualifications.
+
+### Career Discovery
+
+Career pathways are evaluated against a manually curated occupational catalog.
+
+Career discovery does not establish:
+
+- Eligibility for employment
+- Professional licensing
+- Current labor-market demand
+- Expected compensation
+- Probability of receiving an offer
+
+### Recruitment Intelligence
+
+Job Detective analyzes listing language and identifies potential concerns.
+
+A detected warning sign is not proof of fraud or misconduct.
+
+### Reverse Matching
+
+Personal compatibility is evaluated independently from professional qualifications.
+
+Unknown compensation, benefits, working conditions, or employment arrangements remain unknown until clarified.
+
+---
+
+## Document Support
+
+| Format | Support |
+| --- | --- |
+| TXT | Supported |
+| DOCX | Browser import |
+| Text-based PDF | Browser import |
+| Scanned PDF | Requires external OCR |
+
+The CLI accepts UTF-8 plain-text resumes up to 1 MiB.
+
+Browser uploads support files up to 5 MiB, with extracted text limited to 1 MiB.
+
+Original imported files are not modified.
+
+Generated materials must be reviewed and edited for accuracy.
+
+---
+
+## Development
+
+Install development dependencies:
+
+```console
+python -m pip install -e ".[test,hosted]"
+```
+
+Run automated tests:
+
+```console
+pytest
+```
+
+Start the local dashboard:
+
+```console
+jobcat-web
+```
+
+### Development Principles
+
+- Prefer explainable analysis.
+- Maintain backward-compatible database migrations.
+- Use synthetic information during development.
+- Avoid unnecessary external dependencies.
+- Preserve explicit user approval.
+- Protect sensitive professional information.
+- Document architectural decisions.
+- Keep feature development modular.
+- Verify security boundaries before deployment.
+
+---
+
+## Development Roadmap
+
+### Foundation
+
+- [x] Local application architecture
+- [x] SQLite storage
+- [x] Browser dashboard
+- [x] Command-line interface
+- [x] Resume import
+- [x] Manual opportunity management
+- [x] Application preparation
+- [x] Human approval workflow
+- [x] Application tracking
+- [x] Private hosted authentication
+
+### Career Intelligence
+
+The following features have code prepared and remain pending combined integration verification.
+
+- [x] Career DNA
+- [x] Evidence Vault
+- [x] Unified Career Intelligence
+- [x] Job Detective
+- [x] Persistent Investigations
+- [x] Opportunity Comparison
+- [x] Hidden Career Discovery
+- [ ] Reverse Job Matching
+
+### Future Intelligence
+
+- [ ] Proof of Skill Generator
+- [ ] Rejection Lab
+- [ ] Career Simulator
+- [ ] Market Radar
+- [ ] Application ROI Engine
+- [ ] Browser Extension
+- [ ] Intelligent Career Assistant
+
+### Reliability and Security
+
+- [ ] Complete integration verification
+- [ ] Database migration verification
+- [ ] Persistent evidence relationship improvements
+- [ ] Feature flag consistency
+- [ ] Complete privacy export verification
+- [ ] Complete data deletion verification
+- [ ] Accessibility review
+- [ ] Mobile interface verification
+- [ ] Authentication verification
+- [ ] Security regression testing
+- [ ] Backup and recovery verification
+- [ ] Production readiness review
+
+Checked development items indicate existing foundation features or prepared code, not independently verified production readiness.
+
+---
+
+## Future Vision
+
+### Proof of Skill Generator
+
+Generate practical portfolio project briefs based on professional capabilities and career development goals.
+
+### Rejection Lab
+
+Explore recorded application outcomes and identify descriptive patterns without inventing employer motivations.
+
+### Career Simulator
+
+Explore hypothetical professional transitions, development requirements, and alternative career scenarios.
+
+### Market Radar
+
+Analyze authorized occupational information and job feeds to understand employment trends.
+
+### Application ROI
+
+Help prioritize opportunities using transparent considerations such as preparation effort, professional evidence, and personal preferences.
+
+### Browser Extension
+
+Enable user-initiated capture of selected employment information.
+
+### Intelligent Career Assistant
+
+Provide optional, privacy-conscious assistance with professional development, opportunity analysis, and career planning.
+
+These capabilities are planned and are not currently available features.
+
+---
+
+## Project Philosophy
+
+A resume is a record of where someone has been.
+
+It is not a complete account of what they are capable of becoming.
+
+Jobcat is being built to connect professional evidence with future possibilities, while keeping the individual in control of their information, decisions, and career direction.
+
+---
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
+- [Data Dictionary](docs/DATA_DICTIONARY.md)
+- [Threat Model](docs/THREAT_MODEL.md)
+- [Decision Log](docs/DECISION_LOG.md)
+- [Analysis Methodology](docs/ANALYSIS_METHODOLOGY.md)
+- [Data Sources](docs/DATA_SOURCES.md)
+- [Privacy](docs/PRIVACY.md)
+- [Testing](docs/TESTING.md)
+
+---
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development and project principles.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines and project principles.
+
 All contributors are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Architecture and implementation status are documented in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
-[docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md),
-[docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md),
-[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), and
-[docs/DECISION_LOG.md](docs/DECISION_LOG.md),
-[docs/ANALYSIS_METHODOLOGY.md](docs/ANALYSIS_METHODOLOGY.md),
-[docs/DATA_SOURCES.md](docs/DATA_SOURCES.md),
-[docs/PRIVACY.md](docs/PRIVACY.md), and
-[docs/TESTING.md](docs/TESTING.md).
+---
+
+## Project Status
+
+**Active development**
+
+Jobcat is an evolving personal career intelligence platform.
+
+New intelligence modules are being developed incrementally. Integration, runtime, security, and deployment verification remain necessary before production use.
+
+---
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Released under the MIT License.
+
+See [LICENSE](LICENSE) for details.
+
+---
+
+<p align="center">
+  <strong>🐈 JOBCAT</strong>
+  <br>
+  See beyond your resume.
+  <br><br>
+  Understand your experience.
+  <br>
+  Question the opportunity.
+  <br>
+  Discover what comes next.
+</p>

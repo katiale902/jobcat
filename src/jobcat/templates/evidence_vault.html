@@ -1,0 +1,287 @@
+
+{% extends "base.html" %}
+
+{% block title %}Evidence Vault{% endblock %}
+
+{% block content %}
+
+<section class="vault-header">
+
+    <p class="eyebrow">PROFESSIONAL INTELLIGENCE</p>
+
+    <h1>Evidence Vault.</h1>
+
+    <p class="muted">
+        Build a career on proof, not promises.
+        Collect the experience behind your capabilities.
+    </p>
+
+</section>
+
+<section class="summary vault-summary">
+
+    <article class="card">
+
+        <span>Evidence records</span>
+
+        <strong>{{ summary.total }}</strong>
+
+        <small>Your professional collection</small>
+
+    </article>
+
+    <article class="card">
+
+        <span>Evidence categories</span>
+
+        <strong>
+            {{ summary.represented_categories }}
+        </strong>
+
+        <small>Types represented</small>
+
+    </article>
+
+    <article class="card">
+
+        <span>Suggested skills</span>
+
+        <strong>
+            {{ evidence_map.total_capabilities }}
+        </strong>
+
+        <small>Connections awaiting review</small>
+
+    </article>
+
+</section>
+
+{% include "evidence_form.html" %}
+
+<section class="section vault-library">
+
+    <div class="vault-library-heading">
+
+        <div>
+
+            <p class="eyebrow">YOUR COLLECTION</p>
+
+            <h2>Professional evidence</h2>
+
+        </div>
+
+        <small>
+            {{ records|length }} of
+            {{ summary.total }} records
+        </small>
+
+    </div>
+
+    <form
+        method="get"
+        action="{{ url_for('evidence_vault') }}"
+        class="vault-filters"
+    >
+
+        <div class="vault-field">
+
+            <label for="vault-search">
+                Search evidence
+            </label>
+
+            <input
+                id="vault-search"
+                type="search"
+                name="q"
+                maxlength="200"
+                value="{{ query }}"
+                placeholder="Search your collection..."
+            >
+
+        </div>
+
+        <div class="vault-field">
+
+            <label for="vault-category">
+                Category
+            </label>
+
+            <select
+                id="vault-category"
+                name="category"
+            >
+
+                <option value="">
+                    All categories
+                </option>
+
+                {% for key, label in evidence_types.items() %}
+
+                <option
+                    value="{{ key }}"
+                    {% if key == category %}
+                        selected
+                    {% endif %}
+                >
+                    {{ label }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <button type="submit">
+            Search
+        </button>
+
+        <a
+            class="button secondary"
+            href="{{ url_for('evidence_vault') }}"
+        >
+            Clear
+        </a>
+
+    </form>
+
+    {% if records %}
+
+    <div class="vault-record-grid">
+
+        {% for record in records %}
+
+            {% include "evidence_card.html" %}
+
+        {% endfor %}
+
+    </div>
+
+    {% elif summary.total %}
+
+    <div class="card vault-empty">
+
+        <h3>No matching evidence.</h3>
+
+        <p class="muted">
+            Try another search or category.
+        </p>
+
+        <a
+            class="button secondary"
+            href="{{ url_for('evidence_vault') }}"
+        >
+            Clear filters
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <div class="card vault-empty">
+
+        <span class="vault-empty-icon"
+              aria-hidden="true">
+            ◇
+        </span>
+
+        <h2>Every career has a story.</h2>
+
+        <p class="muted">
+            Start with a project, previous job,
+            certification or accomplishment.
+            Small pieces of evidence can reveal
+            meaningful professional connections.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% if evidence_map.capabilities %}
+
+<section class="section">
+
+    <p class="eyebrow">CONNECTED INTELLIGENCE</p>
+
+    <h2>Evidence-to-skill map</h2>
+
+    <p class="muted">
+        These connections are generated from your
+        complete evidence collection, regardless of
+        the current search filters.
+    </p>
+
+    <div class="vault-map-grid">
+
+        {% for capability in evidence_map.capabilities %}
+
+        <article class="card vault-map-card">
+
+            <small>{{ capability.category }}</small>
+
+            <h3>{{ capability.name }}</h3>
+
+            <span class="dna-status">Suggested</span>
+
+            <details>
+
+                <summary>
+                    {{ capability.evidence_count }}
+                    supporting record(s)
+                </summary>
+
+                {% for evidence in capability.evidence %}
+
+                    {% for excerpt in evidence.excerpts %}
+
+                    <blockquote class="vault-map-excerpt">
+                        {{ excerpt }}
+                    </blockquote>
+
+                    {% endfor %}
+
+                {% endfor %}
+
+            </details>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+<section class="section card vault-methodology">
+
+    <details>
+
+        <summary>About your Evidence Vault</summary>
+
+        <p>
+            Evidence records contain information
+            provided by you. Suggested skill
+            connections use deterministic text matching.
+        </p>
+
+        <p>
+            Evidence records and skill suggestions
+            are not independently verified.
+            They do not establish proficiency,
+            certification or employment eligibility.
+        </p>
+
+        <small>
+            Analysis version: {{ evidence_map.version }}
+        </small>
+
+    </details>
+
+</section>
+
+{% endblock %}

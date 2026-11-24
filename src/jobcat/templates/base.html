@@ -1,44 +1,436 @@
-<!doctype html>
-<html lang="en" data-theme="{{ session.get('theme', 'light') }}">
+
+<!DOCTYPE html>
+
+<html
+    lang="en"
+    data-theme="{{ session.get('theme', 'light') }}"
+>
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Dashboard{% endblock %} · Jobcat</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta
+        name="description"
+        content="Jobcat — Your personal career intelligence workspace."
+    >
+
+    <title>
+        {% block title %}Workspace{% endblock %}
+        — Jobcat
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
 </head>
+
 <body>
-<header class="topbar">
-  <a class="brand" href="{{ url_for('home') }}"><span aria-hidden="true">🐈</span> Jobcat</a>
-  <nav aria-label="Main navigation">
-    <a href="{{ url_for('home') }}">Home</a>
-    <a href="{{ url_for('jobs') }}">Jobs</a>
-    <a href="{{ url_for('board') }}">Board</a>
-    <a href="{{ url_for('profile') }}">Profile</a>
-    <a href="{{ url_for('data') }}">Your data</a>
-  </nav>
-  <form action="{{ url_for('theme') }}" method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf }}">
-    {% if session.get('theme', 'light') == 'light' %}
-      <button class="quiet" name="theme" value="dark" aria-label="Switch to dark mode">🌙 Dark</button>
-    {% else %}
-      <button class="quiet" name="theme" value="light" aria-label="Switch to light mode">☀ Light</button>
-    {% endif %}
-  </form>
-  {% if hosted %}
-  <form action="{{ url_for('logout') }}" method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf }}">
-    <button class="quiet" type="submit">Sign out</button>
-  </form>
-  {% endif %}
-</header>
-<main class="container">
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
-      <div class="notice {{ 'error' if category == 'error' else '' }}" role="status">{{ message }}</div>
-    {% endfor %}
-  {% endwith %}
-  {% block content %}{% endblock %}
-</main>
-<footer>Your applications are always submitted by you.</footer>
+
+    <a class="skip-link" href="#main-content">
+        Skip to content
+    </a>
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <a class="brand" href="{{ url_for('home') }}">
+
+            <span class="brand-mark" aria-hidden="true">
+                ◈
+            </span>
+
+            <span>Jobcat.</span>
+
+        </a>
+
+        <p class="nav-label">Workspace</p>
+
+        <nav aria-label="Workspace">
+
+            {% for endpoint, label, symbol in [
+                ('home', 'Today', '⌂'),
+                ('jobs', 'Opportunities', '◎'),
+                ('board', 'Applications', '▤'),
+                ('profile', 'Career profile', '○')
+            ] %}
+
+                <a
+                    href="{{ url_for(endpoint) }}"
+                    {% if request.endpoint == endpoint
+                        or (
+                            endpoint == 'jobs'
+                            and request.endpoint == 'job'
+                        ) %}
+                        aria-current="page"
+                    {% endif %}
+                >
+
+                    <span class="nav-icon" aria-hidden="true">
+                        {{ symbol }}
+                    </span>
+
+                    {{ label }}
+
+                </a>
+
+            {% endfor %}
+
+        </nav>
+
+
+        <!-- CAREER INTELLIGENCE -->
+
+        <p class="nav-label">
+            Career intelligence
+        </p>
+
+        <nav aria-label="Career intelligence">
+
+            {% for endpoint, label, symbol in [
+                ('career_dna', 'Career DNA', '◈'),
+                ('evidence_vault', 'Evidence Vault', '◇'),
+                ('detective.dashboard', 'Job Detective', '⊙'),
+                ('comparison.dashboard', 'Compare', '◫')
+            ] %}
+
+                <a
+                    href="{{ url_for(endpoint) }}"
+                    {% if request.endpoint == endpoint
+                        or (
+                            endpoint == 'detective.dashboard'
+                            and request.blueprint == 'detective'
+                        ) %}
+                        aria-current="page"
+                    {% endif %}
+                >
+
+                    <span class="nav-icon" aria-hidden="true">
+                        {{ symbol }}
+                    </span>
+
+                    {{ label }}
+
+                </a>
+
+            {% endfor %}
+
+        </nav>
+
+
+        <!-- SETTINGS -->
+
+        <p class="nav-label">Settings</p>
+
+        <nav aria-label="Settings">
+
+            <a
+                href="{{ url_for('data') }}"
+                {% if request.endpoint == 'data' %}
+                    aria-current="page"
+                {% endif %}
+            >
+
+                <span class="nav-icon" aria-hidden="true">
+                    ⚙
+                </span>
+
+                Privacy &amp; data
+
+            </a>
+
+        </nav>
+
+
+        <!-- APPEARANCE -->
+
+        <div class="sidebar-bottom">
+
+            <form
+                method="post"
+                action="{{ url_for('theme') }}"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf }}"
+                >
+
+                <button
+                    type="submit"
+                    name="theme"
+                    class="secondary"
+                    value="{{ 'light'
+                        if session.get('theme') == 'dark'
+                        else 'dark' }}"
+                >
+
+                    {% if session.get('theme') == 'dark' %}
+
+                        ☀ Light appearance
+
+                    {% else %}
+
+                        ☾ Dark appearance
+
+                    {% endif %}
+
+                </button>
+
+            </form>
+
+            {% if hosted %}
+
+                <form
+                    method="post"
+                    action="{{ url_for('logout') }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="secondary"
+                    >
+                        Sign out
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN WORKSPACE -->
+
+    <main
+        class="container"
+        id="main-content"
+        tabindex="-1"
+    >
+
+        <header class="workspace-toolbar">
+
+            <div class="workspace-location">
+
+                <span>Jobcat</span>
+
+                <span aria-hidden="true">/</span>
+
+                <strong>Workspace</strong>
+
+            </div>
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    class="secondary"
+                    id="capture-toggle"
+                    aria-controls="capture-dialog"
+                    hidden
+                >
+                    + Save job
+                </button>
+
+                <button
+                    type="button"
+                    class="secondary"
+                    id="command-toggle"
+                    aria-controls="command-palette"
+                    hidden
+                >
+
+                    Search commands
+
+                    <kbd id="command-shortcut">
+                        Ctrl K
+                    </kbd>
+
+                </button>
+
+                <button
+                    type="button"
+                    class="secondary"
+                    id="focus-toggle"
+                    aria-pressed="false"
+                    hidden
+                >
+
+                    <span id="focus-label">
+                        Focus mode
+                    </span>
+
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- NOTIFICATIONS -->
+
+        {% with messages =
+            get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                <div class="workspace-notifications"
+                     role="status">
+
+                    {% for category, message in messages %}
+
+                        <div class="notice {{ category }}">
+
+                            {{ message }}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- PAGE CONTENT -->
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+
+    <footer class="footer">
+
+        <p>
+            Your applications are always submitted by you.
+        </p>
+
+    </footer>
+
+
+    <!-- QUICK CAPTURE -->
+
+    {% include "capture.html" %}
+
+
+    <!-- COMMAND PALETTE -->
+
+    <dialog
+        id="command-palette"
+        class="command-palette"
+        aria-labelledby="command-title"
+
+        data-home="{{ url_for('home') }}"
+        data-jobs="{{ url_for('jobs') }}"
+        data-board="{{ url_for('board') }}"
+        data-profile="{{ url_for('profile') }}"
+        data-career-dna="{{ url_for('career_dna') }}"
+        data-evidence-vault="{{ url_for('evidence_vault') }}"
+        data-detective="{{ url_for('detective.dashboard') }}"
+        data-comparison="{{ url_for('comparison.dashboard') }}"
+        data-privacy="{{ url_for('data') }}"
+    >
+
+        <div class="command-header">
+
+            <h2 id="command-title" class="sr-only">
+                Command palette
+            </h2>
+
+            <label
+                for="command-input"
+                class="sr-only"
+            >
+                Search commands
+            </label>
+
+            <input
+                type="search"
+                id="command-input"
+                placeholder="Where do you want to go?"
+                autocomplete="off"
+            >
+
+            <button
+                type="button"
+                id="command-close"
+                class="quiet"
+                aria-label="Close command palette"
+            >
+                Esc
+            </button>
+
+        </div>
+
+        <div id="command-results"></div>
+
+        <p
+            id="command-status"
+            class="sr-only"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+        <div class="command-footer">
+
+            <span>
+                <kbd>↑</kbd>
+                <kbd>↓</kbd>
+                Navigate
+            </span>
+
+            <span>
+                <kbd>Enter</kbd>
+                Select
+            </span>
+
+            <span>
+                <kbd>Esc</kbd>
+                Close
+            </span>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- WORKSPACE SCRIPTS -->
+
+    <script
+        src="{{ url_for('static', filename='workspace.js') }}"
+        defer
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='commands.js') }}"
+        defer
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='capture.js') }}"
+        defer
+    ></script>
+
 </body>
+
 </html>

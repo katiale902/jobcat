@@ -1,17 +1,46 @@
 
-"""Suggest connections between evidence and professional skills."""
+"""Evidence-to-skill analysis and Career DNA integration."""
 
 from .career_dna import extract_skills
 from .evidence_vault import list_evidence
 
 
-ANALYSIS_VERSION = "evidence-analysis-1.0.0"
+ANALYSIS_VERSION = "evidence-analysis-1.1.0"
+
+
+def get_evidence_sources(records=None):
+    """Prepare evidence records for Career DNA analysis."""
+
+    if records is None:
+        records = list_evidence()
+
+    sources = {}
+
+    for record in records:
+
+        description = record.get("description") or ""
+
+        if not description.strip():
+            continue
+
+        source_name = (
+            f"Evidence Vault: "
+            f"{record['evidence_type']} "
+            f"[{record['id']}]"
+        )
+
+        sources[source_name] = description
+
+    return sources
 
 
 def analyze_evidence(record):
+    """Identify possible skills within one evidence record."""
+
+    description = record.get("description") or ""
 
     skills = extract_skills(
-        record["description"],
+        description,
         source=f"Evidence:{record['id']}",
     )
 
@@ -38,6 +67,7 @@ def analyze_evidence(record):
 
 
 def build_evidence_map(records=None):
+    """Consolidate proposed evidence-to-skill connections."""
 
     if records is None:
         records = list_evidence()
@@ -46,9 +76,7 @@ def build_evidence_map(records=None):
 
     for record in records:
 
-        suggestions = analyze_evidence(record)
-
-        for suggestion in suggestions:
+        for suggestion in analyze_evidence(record):
 
             skill_id = suggestion["skill_id"]
 

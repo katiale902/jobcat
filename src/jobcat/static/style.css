@@ -1590,3 +1590,207 @@ body.focus-mode #command-toggle {
     }
 
 }
+
+/* =========================================
+   33 — CAREER DNA REVIEW PROGRESS
+   ========================================= */
+
+.review-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.review-percentage {
+    color: var(--accent);
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+}
+
+.review-progress-bar {
+    display: block;
+
+    width: 100%;
+    height: 10px;
+
+    margin: 20px 0 10px;
+
+    appearance: none;
+    border: none;
+    border-radius: 20px;
+
+    background: var(--bg);
+    overflow: hidden;
+}
+
+.review-progress-bar::-webkit-progress-bar {
+    background: var(--bg);
+}
+
+.review-progress-bar::-webkit-progress-value {
+    background: var(--accent);
+    border-radius: 20px;
+}
+
+.review-progress-bar::-moz-progress-bar {
+    background: var(--accent);
+    border-radius: 20px;
+}
+
+.review-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+
+    margin-top: 24px;
+}
+
+.review-stat-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    padding: 16px;
+
+    background: var(--bg);
+    border-radius: 12px;
+}
+
+.review-stat-grid strong {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   34 — SKILL REVIEW CONTROLS
+   ========================================= */
+
+.skill-review-form {
+    padding: 20px;
+
+    margin: 0 0 20px;
+
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.skill-review-heading h4 {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
+.skill-review-heading p {
+    font-size: 13px;
+}
+
+.skill-review-note {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin: 20px 0;
+}
+
+.skill-review-note label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.skill-review-note textarea {
+    width: 100%;
+    background: var(--card);
+    resize: vertical;
+}
+
+.skill-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.skill-review-actions button {
+    min-height: 44px;
+    font-size: 13px;
+}
+
+.review-confirm {
+    background: var(--accent);
+    color: var(--button-text);
+}
+
+.review-dismiss {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+}
+
+.review-reset {
+    margin-top: 12px;
+}
+
+
+/* =========================================
+   35 — REVIEW STATES
+   ========================================= */
+
+.status-confirmed {
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.status-corrected {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.status-dismissed {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.status-unreviewed {
+    color: var(--muted);
+}
+
+.dna-skill {
+    scroll-margin-top: 24px;
+}
+
+.dna-skill:target {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
+
+/* =========================================
+   36 — REVIEW RESPONSIVE
+   ========================================= */
+
+@media (max-width: 760px) {
+
+    .review-stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .review-percentage {
+        font-size: 28px;
+    }
+
+    .skill-review-form {
+        padding: 16px;
+    }
+
+    .skill-review-actions {
+        flex-direction: column;
+    }
+
+    .skill-review-actions button {
+        width: 100%;
+    }
+
+}

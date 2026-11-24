@@ -2,7 +2,7 @@
 {% block title %}Your profile{% endblock %}
 {% block content %}
 <p class="eyebrow">YOUR STORY</p><h1>Your career profile</h1>
-<p>Keep this accurate and up to date. Everything stays on this device.</p>
+<p>Keep this accurate and up to date. {% if hosted %}Your data is stored in your private Railway volume.{% else %}Everything stays on this device.{% endif %}</p>
 <div class="two-col">
 <section class="card"><h2>Career details</h2>
 <form method="post" class="form"><input type="hidden" name="csrf_token" value="{{ csrf }}">

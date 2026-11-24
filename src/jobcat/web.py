@@ -1,8 +1,9 @@
-"""Local-only browser dashboard. Application submission is always manual."""
+"""Browser dashboard. Application submission is always manual."""
 
 import hashlib
 import hmac
 import json
+import os
 import secrets
 import sqlite3
 from datetime import date
@@ -65,23 +66,34 @@ def create_app() -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Strict",
     )
+    mode = os.environ.get("JOBCAT_MODE", "local")
+    if mode not in ("local", "railway"):
+        raise RuntimeError("JOBCAT_MODE must be local or railway.")
+    if os.environ.get("RAILWAY_ENVIRONMENT_ID") and mode != "railway":
+        raise RuntimeError("Railway deployments require JOBCAT_MODE=railway.")
+    public_url = None
+    if mode == "railway":
+        from .hosted import configure_hosted
+
+        public_url = configure_hosted(app)
 
     @app.before_request
     def protect_local_data():
-        host = request.host.lower()
-        try:
-            parts = urlsplit(f"http://{host}")
-            valid_host = (
-                parts.hostname in ("localhost", "127.0.0.1", "::1")
-                and parts.username is None and parts.password is None
-                and parts.path == "" and (parts.port is None or 1 <= parts.port <= 65535)
-            )
-        except ValueError:
-            valid_host = False
-        if not valid_host:
-            abort(403)
+        if not public_url:
+            host = request.host.lower()
+            try:
+                parts = urlsplit(f"http://{host}")
+                valid_host = (
+                    parts.hostname in ("localhost", "127.0.0.1", "::1")
+                    and parts.username is None and parts.password is None
+                    and parts.path == "" and (parts.port is None or 1 <= parts.port <= 65535)
+                )
+            except ValueError:
+                valid_host = False
+            if not valid_host:
+                abort(403)
         origin = request.headers.get("Origin")
-        if origin and origin != request.host_url.rstrip("/"):
+        if origin and origin != (public_url or request.host_url.rstrip("/")):
             abort(403)
         if request.method not in ("GET", "HEAD", "OPTIONS"):
             token = request.form.get("csrf_token", "")
@@ -93,7 +105,7 @@ def create_app() -> Flask:
     def common():
         if "csrf" not in session:
             session["csrf"] = secrets.token_urlsafe(32)
-        return {"csrf": session["csrf"], "stages": STAGES}
+        return {"csrf": session["csrf"], "stages": STAGES, "hosted": bool(public_url)}
 
     @app.after_request
     def security_headers(response):
@@ -105,6 +117,8 @@ def create_app() -> Flask:
             "default-src 'self'; style-src 'self'; script-src 'self'; "
             "img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
         )
+        if public_url:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
         return response
 
     @app.errorhandler(JobcatError)
@@ -155,7 +169,7 @@ def create_app() -> Flask:
                        headline=excluded.headline, skills=excluded.skills,
                        experience=excluded.experience, goals=excluded.goals""", fields
                 )
-            flash("Career profile saved locally.")
+            flash("Career profile saved.")
             return redirect(url_for("profile"))
         with database() as conn:
             row = conn.execute("SELECT * FROM career_profile WHERE id = 1").fetchone()

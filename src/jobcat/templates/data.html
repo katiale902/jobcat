@@ -3,6 +3,6 @@
 {% block content %}
 <p class="eyebrow">YOUR DATA, YOUR CONTROL</p><h1>Privacy &amp; data</h1>
 <div class="two-col"><section class="card"><h2>Export your data</h2><p>Download a JSON copy of your jobs, resume text, profile, drafts, applications, and reminders. Keep this file private.</p><a class="button" href="{{ url_for('export_data') }}">Download JSON</a></section>
-<section class="card"><h2>Delete all Jobcat records</h2><p>This removes records from the local database, but not original resumes, backups, previously exported files, or storage snapshots.</p>
+<section class="card"><h2>Delete all Jobcat records</h2><p>This removes records from the database, but not original resumes, backups, previously exported files, or storage snapshots.</p>
 <form method="post" action="{{ url_for('delete_data') }}" class="form"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label for="delete">Type DELETE to confirm</label><input id="delete" name="confirmation" required><button class="danger">Delete all data</button></form></section></div>
 {% endblock %}

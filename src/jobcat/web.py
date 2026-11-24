@@ -425,6 +425,14 @@ def create_app() -> Flask:
                 "applications": "SELECT * FROM applications",
                 "reminders": "SELECT * FROM reminders",
                 "sources": "SELECT * FROM sources",
+                "skills": "SELECT * FROM skills",
+                "skill_aliases": "SELECT * FROM skill_aliases",
+                "skill_relations": "SELECT * FROM skill_relations",
+                "career_evidence": "SELECT * FROM career_evidence",
+                "career_requirements": "SELECT * FROM career_requirements",
+                "analysis_findings": "SELECT * FROM analysis_findings",
+                "finding_evidence": "SELECT * FROM finding_evidence",
+                "feature_flags": "SELECT * FROM feature_flags",
             }
             data = {table: [dict(row) for row in conn.execute(query)]
                     for table, query in queries.items()}
@@ -440,11 +448,17 @@ def create_app() -> Flask:
         with database() as conn:
             conn.execute("PRAGMA secure_delete = ON")
             for query in (
+                "DELETE FROM finding_evidence", "DELETE FROM analysis_findings",
+                "DELETE FROM career_requirements", "DELETE FROM career_evidence",
+                "DELETE FROM skill_relations", "DELETE FROM skill_aliases", "DELETE FROM skills",
                 "DELETE FROM reminders", "DELETE FROM applications", "DELETE FROM job_details",
                 "DELETE FROM jobs", "DELETE FROM resumes", "DELETE FROM career_profile",
                 "DELETE FROM sources",
             ):
                 conn.execute(query)
+            conn.execute(
+                "UPDATE feature_flags SET enabled=0, updated_at=CURRENT_TIMESTAMP"
+            )
         flash("All Jobcat records deleted. Previously exported copies are unaffected.")
         return redirect(url_for("home"))
 

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Iterator
 
 from .config import database_path
+from .migrations import migrate
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -80,7 +81,7 @@ CREATE TABLE IF NOT EXISTS reminders (
 
 
 def connect(path: Path | None = None) -> sqlite3.Connection:
-    """Open and initialize the local database."""
+    """Open the local database and apply any pending additive migrations."""
     db_path = path or database_path()
     db_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     connection = sqlite3.connect(db_path)
@@ -88,12 +89,11 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
         db_path.chmod(0o600)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
-    connection.executescript(SCHEMA)
-    job_columns = {
-        row["name"] for row in connection.execute("PRAGMA table_info(jobs)")
-    }
-    if "source_url" not in job_columns:
-        connection.execute("ALTER TABLE jobs ADD COLUMN source_url TEXT NOT NULL DEFAULT ''")
+    try:
+        migrate(connection, SCHEMA)
+    except Exception:
+        connection.close()
+        raise
     return connection
 
 

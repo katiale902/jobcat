@@ -249,6 +249,76 @@ def create_app() -> Flask:
         flash("Job saved." if created else "This job is already saved.")
         return redirect(url_for("job", job_id=job_id))
 
+    @app.route("/career-dna", methods=["GET", "POST"])
+    def career_dna():
+
+        if request.method == "POST":
+
+            enabled = request.form.get("enabled")
+
+            if enabled not in ("0", "1"):
+                abort(400)
+
+            set_enabled("career_dna", enabled == "1")
+
+            return redirect(url_for("career_dna"))
+
+        enabled = is_enabled("career_dna")
+
+        if not enabled:
+            return render_template(
+                "career_dna.html",
+                enabled=False,
+                dna=None
+            )
+
+        sources = {}
+
+        with database() as conn:
+
+            profile_row = conn.execute(
+                "SELECT * FROM career_profile WHERE id = 1"
+            ).fetchone()
+
+            resume_row = conn.execute(
+                """SELECT id, content FROM resumes
+                   ORDER BY id DESC LIMIT 1"""
+            ).fetchone()
+
+        if profile_row:
+
+            fields = {
+                "headline": "Professional headline",
+                "skills": "Profile skills",
+                "experience": "Professional experience"
+            }
+
+            for field, label in fields.items():
+
+                content = profile_row[field]
+
+                if content:
+                    sources[label] = content
+
+        if resume_row:
+            sources["Latest imported resume"] = (
+                resume_row["content"]
+            )
+
+        try:
+            dna = build_career_dna(sources)
+
+        except ValueError as error:
+            raise JobcatError(str(error)) from error
+
+        return render_template(
+            "career_dna.html",
+            enabled=True,
+            dna=dna,
+            source_count=len(sources)
+        )
+
+
     @app.post("/jobs/<int:job_id>/delete")
     def remove_job(job_id):
         if request.form.get("confirmation") != "DELETE":

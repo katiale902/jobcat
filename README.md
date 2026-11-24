@@ -2,10 +2,9 @@
 
 **Find jobs. Prepare. Get hired.**
 
-Jobcat is a local-first command-line assistant for organizing a job search,
-comparing saved roles with your real experience, and preparing application
-drafts. The little cat helps keep your search tidy; **you stay in control of
-every application.**
+Jobcat is a local-first browser dashboard and command-line assistant for
+organizing a job search, comparing saved roles with your real experience,
+and preparing application drafts. **You stay in control of every application.**
 
 > Jobcat never submits an application. You review and approve each draft, then
 > submit it yourself on the employer's official website.
@@ -15,7 +14,9 @@ every application.**
 - Save jobs manually or import jobs from user-configured public/authorized
   JSON feeds; filter by keywords, remote availability, country, experience,
   and employment type.
-- Compare a job description with an imported text resume using a transparent,
+- Import PDF, DOCX, and text resumes in the browser, and maintain a local
+  career profile.
+- Compare a job description with an imported resume using a transparent,
   estimate-only keyword score.
 - Create editable resume and cover-letter drafts using only information from
   the job listing and your own resume.
@@ -23,6 +24,8 @@ every application.**
   submissions in a local SQLite database.
 - Review the employer, official application link, resume, cover letter, and
   any answers before approving a draft.
+- Use a responsive light/dark dashboard with a six-stage application board,
+  favorites, interview notes, follow-up reminders, data export and deletion.
 
 Jobcat does not scrape job boards, use paid AI, invent qualifications, or
 submit applications automatically.
@@ -34,7 +37,33 @@ Requires Python 3.11 or newer.
 ```console
 python -m pip install .
 jobcat setup
+jobcat-web
 ```
+
+Open `http://127.0.0.1:8765` on the same machine. The browser dashboard binds
+only to loopback and is designed for one trusted local user. In **Profile**,
+upload a resume; in **Jobs**, refresh the authorized Remote OK feed or save a
+job manually. Select a role, prepare and edit the draft, review the saved
+materials, type `APPROVE`, then open the application page and submit it
+yourself. Type `SUBMITTED` only after you have done so. Use **Board** for
+later outcomes and **Your data** to export or delete local records.
+
+The board stages are Saved, Drafting, Applied, Interviewing, Offer, and
+Rejected. Reminders appear on the home page; they do not send notifications.
+The profile is stored independently and does not automatically alter the
+imported resume or generated materials. Filters work on saved jobs; salary
+filtering uses the feed's numeric values without currency conversion, and
+excludes listings without salary information.
+
+### Running and deployment
+
+Install on the computer where the data should remain, then run `jobcat-web`
+and open the loopback address above. Jobcat is **not** a multi-user server and
+has no account system or remote authentication. Do not bind it to a public
+interface, publish port 8765, deploy it on a shared server, or expose it via a
+reverse proxy/tunnel. Remote/multi-user deployment is not supported. The
+dashboard uses a temporary signed session cookie for CSRF protection and
+theme preference; restarting the server starts a new session.
 
 For development and tests:
 
@@ -150,7 +179,9 @@ missing terms, and relevant resume lines are shown for transparency. A missing
 term is not proof that you lack a qualification, and the score is not a hiring
 prediction. Review the job's actual requirements yourself.
 
-Resume import currently accepts UTF-8 plain-text files only (up to 1 MiB).
+The CLI resume import accepts UTF-8 plain-text files (up to 1 MiB). The browser
+supports UTF-8 text, DOCX, and text-based PDF uploads (up to 5 MiB, with
+extracted text limited to 1 MiB). Scanned PDFs require OCR before import.
 Generated materials are local templates, not legal or career advice. Always
 review and edit them for accuracy before use.
 
@@ -160,17 +191,22 @@ review and edit them for accuracy before use.
   local SQLite database unless you choose to copy/export them.
 - Jobcat makes network requests only to feeds you configure; it does not send
   resumes or application materials to feed providers or AI services.
-- No AI service, credentials, employer passwords, or browser cookies are used
-  or stored.
+- No AI service, credentials, employer passwords, or employer browser cookies
+  are used or stored. The local dashboard uses a signed session cookie.
 - Database files, local resume directories, and exported draft files are
-  excluded from Git by default. Keep backups private.
+  excluded from Git by default. JSON exports contain private information;
+  keep them and backups private. Deleting database records does not delete
+  original files, exports, backups, or storage snapshots.
+- The dashboard validates local Host and Origin headers, requires CSRF tokens
+  on changes, and disables response caching. Other users on the same machine
+  may still access the dashboard; use it only in a trusted local environment.
 - Applications are never automatically submitted, and the tool does not
   bypass CAPTCHAs, logins, or anti-bot protections.
 
 ## Roadmap
 
 - More documented public API adapters and flexible authorized-feed mappings.
-- Additional resume formats and user-controlled editing workflows.
+- Optional OCR and richer user-controlled resume editing workflows.
 - Optional integrations only if privacy, consent, and explicit human approval
   remain enforced.
 

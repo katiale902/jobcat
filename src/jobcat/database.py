@@ -51,6 +51,31 @@ CREATE TABLE IF NOT EXISTS applications (
     follow_up_date TEXT NOT NULL DEFAULT '',
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS career_profile (
+    id INTEGER PRIMARY KEY CHECK(id = 1),
+    name TEXT NOT NULL DEFAULT '',
+    headline TEXT NOT NULL DEFAULT '',
+    skills TEXT NOT NULL DEFAULT '',
+    experience TEXT NOT NULL DEFAULT '',
+    goals TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS job_details (
+    job_id INTEGER PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE,
+    favorite INTEGER NOT NULL DEFAULT 0,
+    salary_min INTEGER,
+    salary_max INTEGER,
+    currency TEXT NOT NULL DEFAULT '',
+    stage TEXT NOT NULL DEFAULT 'saved'
+        CHECK(stage IN ('saved', 'drafting', 'applied', 'interviewing', 'offer', 'rejected')),
+    interview_notes TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS reminders (
+    id INTEGER PRIMARY KEY,
+    job_id INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+    due_date TEXT NOT NULL,
+    note TEXT NOT NULL,
+    completed INTEGER NOT NULL DEFAULT 0
+);
 """
 
 
@@ -58,8 +83,6 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     """Open and initialize the local database."""
     db_path = path or database_path()
     db_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if os.name == "posix":
-        db_path.parent.chmod(0o700)
     connection = sqlite3.connect(db_path)
     if os.name == "posix":
         db_path.chmod(0o600)

@@ -1,0 +1,188 @@
+import io
+import json
+
+import pytest
+from docx import Document
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+from jobcat.applications import get_application
+from jobcat.database import database
+from jobcat.documents import extract_resume
+from jobcat.jobs import JobcatError, add_job
+from jobcat.web import create_app
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("JOBCAT_HOME", str(tmp_path / "home"))
+    app = create_app()
+    app.config.update(TESTING=True)
+    with app.test_client() as client:
+        client.get("/")
+        yield client
+
+
+def post(client, path, **data):
+    with client.session_transaction() as session:
+        data["csrf_token"] = session["csrf"]
+    return client.post(path, data=data)
+
+
+def fake_pdf():
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=200, height=200)
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+    })
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})
+    })
+    stream = DecodedStreamObject()
+    stream.set_data(b"BT /F1 12 Tf 20 100 Td (Python engineer) Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()
+
+
+def test_extract_supported_resume_formats():
+    doc = Document()
+    doc.add_paragraph("Python engineer")
+    buffer = io.BytesIO()
+    doc.save(buffer)
+    assert "Python engineer" in extract_resume("resume.docx", buffer.getvalue())
+    assert "Python engineer" in extract_resume("resume.pdf", fake_pdf())
+    assert extract_resume("resume.txt", b"Python engineer") == "Python engineer"
+    with pytest.raises(JobcatError):
+        extract_resume("resume.pdf", b"not a pdf")
+    with pytest.raises(JobcatError):
+        extract_resume("resume.txt", b"\xff")
+    with pytest.raises(JobcatError):
+        extract_resume("resume.docx", b"not a docx")
+
+
+def test_dashboard_profile_and_upload(client):
+    assert client.get("/").status_code == 200
+    response = post(
+        client, "/profile", name="Fictional Person", headline="Engineer",
+        skills="Python", experience="Built tools", goals="Remote",
+    )
+    assert response.status_code == 302
+    assert b"Fictional Person" in client.get("/profile").data
+    response = post(client, "/resume", resume=(io.BytesIO(b"Python SQL"), "resume.txt"))
+    assert response.status_code == 302
+    assert b"resume.txt" in client.get("/profile").data
+    assert post(client, "/resume", resume=(io.BytesIO(b"\xff"), "resume.txt")).status_code == 400
+
+
+def test_csrf_origin_host_and_headers_protect_local_data(client):
+    assert client.post("/data/delete", data={"confirmation": "DELETE"}).status_code == 403
+    with client.session_transaction() as session:
+        token = session["csrf"]
+    assert client.post(
+        "/data/delete", data={"confirmation": "DELETE", "csrf_token": token},
+        headers={"Origin": "https://attacker.example"},
+    ).status_code == 403
+    assert client.get("/", headers={"Host": "attacker.example"}).status_code == 403
+    response = client.get("/")
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["Referrer-Policy"] == "same-origin"
+    assert "frame-ancestors 'none'" in response.headers["Content-Security-Policy"]
+
+
+def test_review_requires_unchanged_approved_draft_and_submission_confirmation(
+    client, prepared_job
+):
+    job_id, _ = prepared_job
+    assert post(client, f"/jobs/{job_id}/submitted", confirmation="SUBMITTED").status_code == 400
+    assert post(client, f"/jobs/{job_id}/stage", stage="interviewing").status_code == 400
+    assert post(client, f"/jobs/{job_id}/prepare").status_code == 302
+    page = client.get(f"/jobs/{job_id}")
+    assert b"Example Co" in page.data and b"Python Engineer" in page.data
+    assert b"Tailored resume" in page.data and b"Cover letter" in page.data
+    assert b"Proposed application answers" in page.data
+    assert b"Dear Example Co hiring team" in page.data
+
+    import re
+    digest = re.search(rb'name="digest" value="([^"]+)"', page.data).group(1).decode()
+    assert post(client, f"/jobs/{job_id}/approve", approval="APPROVE", digest="stale").status_code == 400
+    assert post(client, f"/jobs/{job_id}/approve", approval="APPROVE", digest=digest).status_code == 302
+    assert get_application(job_id)["status"] == "approved"
+    assert post(client, f"/jobs/{job_id}/submitted", confirmation="no").status_code == 400
+    assert get_application(job_id)["status"] == "approved"
+    assert post(client, f"/jobs/{job_id}/submitted", confirmation="SUBMITTED").status_code == 302
+    assert post(client, f"/jobs/{job_id}/stage", stage="interviewing").status_code == 302
+    assert get_application(job_id)["status"] == "submitted"
+    assert post(client, f"/jobs/{job_id}/stage", stage="offer").status_code == 302
+    assert b"Offer" in client.get("/board").data
+    assert post(client, f"/jobs/{job_id}/prepare").status_code == 400
+
+
+def test_edit_revokes_approval_and_preserves_answers(client, prepared_job):
+    job_id, _ = prepared_job
+    post(client, f"/jobs/{job_id}/prepare")
+    assert post(
+        client, f"/jobs/{job_id}/draft",
+        resume="Truthful resume", cover="Truthful letter",
+        answers='{"Why?": "My real reason"}',
+    ).status_code == 302
+    application = get_application(job_id)
+    assert json.loads(application["answers"]) == {"Why?": "My real reason"}
+    assert b"My real reason" in client.get(f"/jobs/{job_id}").data
+    assert post(
+        client, f"/jobs/{job_id}/draft",
+        resume="Resume", cover="Letter", answers="invalid",
+    ).status_code == 400
+
+
+def test_legacy_interview_cannot_be_moved_to_applied_without_confirmation(client, prepared_job):
+    from jobcat.applications import prepare_application
+    from jobcat.tracker import update_application
+
+    job_id, resume_id = prepared_job
+    prepare_application(job_id, resume_id=resume_id)
+    update_application(job_id, status="interview")
+    assert post(client, f"/jobs/{job_id}/stage", stage="applied").status_code == 400
+    assert get_application(job_id)["status"] == "interview"
+
+
+def test_jobs_filter_favorites_and_feed_error(client, prepared_job, monkeypatch):
+    job_id, _ = prepared_job
+    add_job(
+        title="Designer", company="Example Two", url="https://employer.example/design",
+        salary_min=100000, salary_max=120000, currency="USD", remote=True,
+    )
+    assert b"Designer" in client.get("/jobs?salary=110000&remote=1").data
+    assert b"Python Engineer" not in client.get("/jobs?salary=110000").data
+    assert post(client, f"/jobs/{job_id}/favorite").status_code == 302
+    assert b"Python Engineer" in client.get("/jobs?favorites=1").data
+    monkeypatch.setattr("jobcat.web.search_jobs", lambda: (_ for _ in ()).throw(JobcatError("Offline")))
+    post(client, "/jobs/refresh", source="remoteok")
+    response = client.get("/jobs")
+    assert b"Offline" in response.data
+    assert b"Python Engineer" in response.data
+
+
+def test_reminders_export_and_deletion(client, prepared_job):
+    job_id, _ = prepared_job
+    assert post(client, f"/jobs/{job_id}/interview", notes="Ask about the team").status_code == 302
+    assert post(client, f"/jobs/{job_id}/reminder", due="2026-12-01", note="Follow up").status_code == 302
+    assert b"Follow up" in client.get("/").data
+    data = client.get("/data/export").get_json()
+    assert data["reminders"][0]["note"] == "Follow up"
+    assert data["job_details"][0]["interview_notes"] == "Ask about the team"
+    assert post(client, "/data/delete", confirmation="not yet").status_code == 400
+    assert post(client, "/data/delete", confirmation="DELETE").status_code == 302
+    assert client.get("/data/export").get_json()["jobs"] == []
+
+
+def test_untrusted_job_text_is_html_escaped(client, prepared_job):
+    job_id, _ = prepared_job
+    with database() as conn:
+        conn.execute("UPDATE jobs SET title=? WHERE id=?", ("<script>alert(1)</script>", job_id))
+    data = client.get(f"/jobs/{job_id}").data
+    assert b"<script>alert(1)</script>" not in data
+    assert b"&lt;script&gt;" in data

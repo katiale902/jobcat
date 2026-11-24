@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="{{ session.get('theme', 'light') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Jobcat</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}"><span aria-hidden="true">🐈</span> Jobcat</a>
+  <nav aria-label="Main navigation">
+    <a href="{{ url_for('home') }}">Home</a>
+    <a href="{{ url_for('jobs') }}">Jobs</a>
+    <a href="{{ url_for('board') }}">Board</a>
+    <a href="{{ url_for('profile') }}">Profile</a>
+    <a href="{{ url_for('data') }}">Your data</a>
+  </nav>
+  <form action="{{ url_for('theme') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    {% if session.get('theme', 'light') == 'light' %}
+      <button class="quiet" name="theme" value="dark" aria-label="Switch to dark mode">🌙 Dark</button>
+    {% else %}
+      <button class="quiet" name="theme" value="light" aria-label="Switch to light mode">☀ Light</button>
+    {% endif %}
+  </form>
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="notice {{ 'error' if category == 'error' else '' }}" role="status">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Local-first. Your applications are always submitted by you.</footer>
+</body>
+</html>

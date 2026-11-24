@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Board{% endblock %}
+{% block content %}
+<p class="eyebrow">YOUR PROGRESS</p><h1>Application board</h1><p>One step at a time. Moving to an outcome requires your confirmed manual submission.</p>
+<div class="board">
+{% for column in stages %}
+<section class="board-column"><h2>{{ column|title }}</h2>
+{% for item in jobs if stage(item) == column %}<article class="card board-card"><a href="{{ url_for('job', job_id=item.id) }}"><strong>{{ item.title }}</strong></a><p>{{ item.company }}{% if item.application_status == 'withdrawn' %} · Withdrawn{% endif %}</p>
+{% if item.application_status in ['submitted', 'interview', 'rejected'] %}
+<form method="post" action="{{ url_for('set_stage', job_id=item.id) }}" class="form"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label for="stage-{{ item.id }}">Move to</label><select id="stage-{{ item.id }}" name="stage"><option value="applied">Applied</option><option value="interviewing">Interviewing</option><option value="offer">Offer</option><option value="rejected">Rejected</option></select><button class="secondary">Move</button></form>
+{% endif %}</article>{% endfor %}
+</section>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('jobs') }}">← Back to jobs</a></p>
+<p class="eyebrow">{{ 'REMOTE' if job.remote else 'LOCATION NOT SPECIFIED' }} · {{ job.location or job.country or 'Location unspecified' }}</p>
+<h1>{{ job.title }}</h1><p>{{ job.company }} · Source: {{ 'Remote OK' if job.source == 'https://remoteok.com/api' else job.source }}</p>
+{% if job.source_url %}<p><a href="{{ job.source_url }}" target="_blank" rel="noopener noreferrer">View source listing ↗</a></p>{% endif %}
+<div class="two-col">
+<section class="card"><h2>About the role</h2><div class="prewrap">{{ job.description or 'No description supplied.' }}</div></section>
+<section class="card"><h2>Your estimated match</h2>
+{% if result %}<div class="score">{{ result.score }}%</div><p>{{ result.explanation }}</p>
+<h3>Matching terms</h3><p>{{ result.matching_skills|join(', ') or 'None found' }}</p>
+<h3>Terms not found in your resume</h3><p>{{ result.missing_qualifications|join(', ') or 'None' }}</p><small>Missing terms are not proof of missing qualifications.</small>
+<h3>Relevant resume lines</h3><ul>{% for line in result.relevant_experience %}<li>{{ line }}</li>{% else %}<li>No relevant lines found.</li>{% endfor %}</ul>
+{% else %}<p><a href="{{ url_for('profile') }}">Import a resume</a> to see a transparent match estimate.</p>{% endif %}
+{% if not application or application.status in ['prepared', 'approved'] %}<form method="post" action="{{ url_for('prepare', job_id=job.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button>{{ 'Regenerate draft' if application else 'Prepare application' }}</button></form>{% endif %}
+</section></div>
+{% if application %}
+<section class="section card"><p class="eyebrow">YOUR APPLICATION · {{ application.status|upper }}</p><h2>Review and edit your draft</h2>
+<p>Employer: <strong>{{ job.company }}</strong> · Job: <strong>{{ job.title }}</strong></p><p>Application URL: {{ job.url }}</p>
+<h3>Tailored resume</h3><div class="prewrap">{{ application.tailored_resume }}</div>
+<h3>Cover letter</h3><div class="prewrap">{{ application.cover_letter }}</div>
+<h3>Proposed application answers</h3><div class="prewrap">{{ answers_text }}</div>
+{% if application.status in ['prepared', 'approved'] %}
+<details><summary>Edit saved materials</summary>
+<form method="post" action="{{ url_for('edit_draft', job_id=job.id) }}" class="form"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label for="resume-draft">Tailored resume</label><textarea id="resume-draft" name="resume" rows="12" required>{{ application.tailored_resume }}</textarea>
+<label for="letter-draft">Cover letter</label><textarea id="letter-draft" name="cover" rows="10" required>{{ application.cover_letter }}</textarea>
+<label for="answers">Proposed answers (JSON object: question → answer)</label><textarea id="answers" name="answers" rows="5">{{ answers_text }}</textarea>
+<button>Save edits</button><small>Saving revokes any previous approval.</small></form></details>{% endif %}
+{% if application.status == 'prepared' %}
+<div class="notice"><strong>Before approving:</strong> save edits, review the employer, application URL, resume, cover letter, and answers above. Confirm every claim is true.</div>
+<form method="post" action="{{ url_for('approve', job_id=job.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="digest" value="{{ digest }}"><label for="approval">Type APPROVE</label><input id="approval" name="approval" required><button>Approve this draft</button></form>
+{% elif application.status == 'approved' %}
+<div class="notice"><strong>Approved, not submitted.</strong> Check the destination and submit manually on the employer's website.</div>
+<p><a class="button" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">Open application page ↗</a></p>
+<form method="post" action="{{ url_for('submitted', job_id=job.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label for="confirm">After you submit manually, type SUBMITTED</label><input id="confirm" name="confirmation" required><button>Record submission</button></form>
+{% endif %}
+</section>{% endif %}
+<div class="two-col section">
+<section class="card"><h2>Interview preparation</h2><p>Prepare truthful examples: What did you do? What was the result? What would you like to ask?</p>
+<form method="post" action="{{ url_for('interview', job_id=job.id) }}" class="form"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label for="notes">Your notes and questions</label><textarea id="notes" name="notes" rows="6">{{ detail.interview_notes if detail else '' }}</textarea><button>Save notes</button></form></section>
+<section class="card"><h2>Follow-up reminders</h2><p>Reminders appear on your dashboard; Jobcat does not send notifications.</p>
+<form method="post" action="{{ url_for('reminder', job_id=job.id) }}" class="form"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label for="due">Date</label><input id="due" type="date" name="due" required><label for="note">Reminder</label><input id="note" name="note" maxlength="2000" required><button>Add reminder</button></form>
+<ul>{% for reminder in reminders %}<li>{{ reminder.due_date }} · {{ reminder.note }}{% if reminder.completed %} (done){% endif %}</li>{% else %}<li>No reminders yet.</li>{% endfor %}</ul></section>
+</div>
+<details class="section"><summary>Delete this job</summary><p>This also deletes its application and reminders.</p>
+<form method="post" action="{{ url_for('remove_job', job_id=job.id) }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label for="delete-job">Type DELETE</label><input id="delete-job" name="confirmation" required><button class="danger">Delete job</button></form></details>
+{% endblock %}

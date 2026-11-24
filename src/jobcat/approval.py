@@ -49,3 +49,8 @@ def confirm_submitted(job_id: int) -> None:
             raise JobcatError(
                 f"Application is {application['status']}; only an approved draft can be confirmed."
             )
+        conn.execute(
+            """INSERT INTO job_details (job_id, stage) VALUES (?, 'applied')
+               ON CONFLICT(job_id) DO UPDATE SET stage='applied'""",
+            (job_id,),
+        )

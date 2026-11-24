@@ -10,19 +10,23 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "Jobcat contributors" }]
-dependencies = []
+dependencies = ["Flask>=3.1,<4", "pypdf>=5,<7", "python-docx>=1.1,<2"]
 
 [project.optional-dependencies]
 test = ["pytest>=8.0"]
 
 [project.scripts]
 jobcat = "jobcat.cli:main"
+jobcat-web = "jobcat.web:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+jobcat = ["templates/*.html", "static/*.css", "static/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

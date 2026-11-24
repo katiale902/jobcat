@@ -1,0 +1,79 @@
+
+<article class="card detective-finding">
+
+    <div class="detective-finding-header">
+
+        <div class="detective-finding-icon
+                    severity-{{ finding.severity }}"
+             aria-hidden="true">
+
+            {% if finding.severity == "high" %}
+                !
+            {% elif finding.severity == "moderate" %}
+                ◇
+            {% else %}
+                ○
+            {% endif %}
+
+        </div>
+
+        <div class="detective-finding-title">
+
+            <small>{{ finding.category }}</small>
+
+            <h3>{{ finding.title }}</h3>
+
+        </div>
+
+        <span class="detective-severity
+                     severity-{{ finding.severity }}">
+
+            {{ finding.severity|capitalize }} priority
+
+        </span>
+
+    </div>
+
+    <p class="detective-explanation">
+
+        {{ finding.explanation }}
+
+    </p>
+
+    <details class="detective-evidence" open>
+
+        <summary>
+
+            Supporting listing text
+
+        </summary>
+
+        {% for evidence in finding.evidence %}
+
+        <blockquote class="detective-excerpt">
+
+            {{ evidence.excerpt }}
+
+        </blockquote>
+
+        {% endfor %}
+
+    </details>
+
+    <div class="detective-recommendation">
+
+        <small>RECOMMENDED ACTION</small>
+
+        <p>{{ finding.recommendation }}</p>
+
+    </div>
+
+    <div class="detective-finding-footer">
+
+        <span>Rule: {{ finding.rule_id }}</span>
+
+        <span>Unreviewed · Not verified</span>
+
+    </div>
+
+</article>

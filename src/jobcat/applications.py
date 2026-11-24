@@ -50,6 +50,14 @@ def prepare_application(
     )
     answers_json = json.dumps(answers or {}, ensure_ascii=False, sort_keys=True)
     with database() as conn:
+        existing = conn.execute(
+            "SELECT status FROM applications WHERE job_id = ?", (job_id,)
+        ).fetchone()
+        if existing and existing["status"] in {"submitted", "interview", "rejected", "withdrawn"}:
+            raise JobcatError(
+                "This application has a recorded outcome; delete the tracking record "
+                "before replacing its draft."
+            )
         conn.execute(
             """INSERT INTO applications
                (job_id, resume_id, status, tailored_resume, cover_letter, answers, updated_at)

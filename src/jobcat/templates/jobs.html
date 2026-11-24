@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+<div class="section-heading"><div><p class="eyebrow">FIND YOUR FIT</p><h1>Explore opportunities</h1><p>Genuine listings from the sources you choose. Verify eligibility and links before applying.</p></div>
+<form method="post" action="{{ url_for('refresh_jobs') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button name="source" value="remoteok">Refresh Remote OK</button></form></div>
+<form class="card filters" method="get">
+  <label>Keywords<input name="q" value="{{ request.args.get('q', '') }}" placeholder="Role, skill, company"></label>
+  <label>Location<input name="location" value="{{ request.args.get('location', '') }}" placeholder="Country or region"></label>
+  <label>Experience<input name="experience" value="{{ request.args.get('experience', '') }}" placeholder="e.g. senior"></label>
+  <label>Minimum salary<input name="salary" type="number" min="0" value="{{ request.args.get('salary', '') }}" placeholder="Annual amount"></label>
+  <label class="check"><input type="checkbox" name="remote" value="1" {% if request.args.get('remote') %}checked{% endif %}> Remote only</label>
+  <label class="check"><input type="checkbox" name="favorites" value="1" {% if request.args.get('favorites') %}checked{% endif %}> Favorites only</label>
+  <button>Filter jobs</button><a href="{{ url_for('jobs') }}">Clear</a>
+</form>
+<p class="muted">{{ jobs|length }} saved {{ 'job' if jobs|length == 1 else 'jobs' }} · Salary filters exclude listings without salary data; currencies may differ.</p>
+<div class="job-list">{% for job in jobs %}
+<article class="card job-card"><div><p class="eyebrow">{{ 'REMOTE' if job.remote else 'LOCATION NOT SPECIFIED' }} · {{ job.location or job.country or 'Location unspecified' }}</p>
+<h2><a href="{{ url_for('job', job_id=job.id) }}">{{ job.title }}</a></h2><p>{{ job.company }}{% if job.experience %} · {{ job.experience }}{% endif %}</p>
+<small>{% if job.salary_min or job.salary_max %}{{ job.currency or 'Salary' }} {{ job.salary_min or '?' }} – {{ job.salary_max or '?' }}{% else %}Salary not provided{% endif %} · Source: {{ 'Remote OK' if job.source == 'https://remoteok.com/api' else job.source }}</small>
+{% if job.source_url %}<p><a href="{{ job.source_url }}" target="_blank" rel="noopener noreferrer">Source listing ↗</a></p>{% endif %}</div>
+<form method="post" action="{{ url_for('favorite', job_id=job.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="quiet" aria-label="{{ 'Remove favorite' if job.favorite else 'Add favorite' }}">{{ '★ Favorited' if job.favorite else '☆ Favorite' }}</button></form></article>
+{% else %}<div class="empty">No jobs match yet. Refresh the feed or change your filters.</div>{% endfor %}</div>
+<details class="section card"><summary><strong>Save a job manually</strong></summary>
+<p>Paste a job and application URL from an authorized source.</p>
+<form method="post" action="{{ url_for('add_manual_job') }}" class="form"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label for="job-title">Job title</label><input id="job-title" name="title" required>
+<label for="company">Employer</label><input id="company" name="company" required>
+<label for="url">Application URL</label><input id="url" name="url" type="url" required>
+<label for="location">Location</label><input id="location" name="location">
+<label for="description">Description</label><textarea id="description" name="description" rows="5"></textarea>
+<label class="check"><input name="remote" type="checkbox" value="1"> Remote</label><button>Save job</button></form></details>
+{% endblock %}

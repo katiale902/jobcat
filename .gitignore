@@ -19,6 +19,8 @@ resumes/
 applications/
 *-resume.txt
 *-cover-letter.txt
+jobcat-export.json
+private-drafts/
 
 # Local environment
 .env

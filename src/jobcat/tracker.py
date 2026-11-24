@@ -39,6 +39,13 @@ def update_application(
         )
         if cursor.rowcount == 0:
             raise JobcatError(f"No application draft for job {job_id}.")
+        if status:
+            stage = {"interview": "interviewing", "rejected": "rejected", "withdrawn": "rejected"}[status]
+            conn.execute(
+                """INSERT INTO job_details (job_id, stage) VALUES (?, ?)
+                   ON CONFLICT(job_id) DO UPDATE SET stage=excluded.stage""",
+                (job_id, stage),
+            )
 
 
 def delete_application(job_id: int) -> None:

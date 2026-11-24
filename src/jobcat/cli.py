@@ -1,11 +1,15 @@
 """Command-line interface for Jobcat."""
 
 import argparse
+import builtins
+import re
 import sqlite3
 import sys
+import unicodedata
 import webbrowser
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import __version__
 from .approval import approve_application, confirm_submitted, review_application
@@ -32,6 +36,21 @@ from .tracker import (
     list_applications,
     update_application,
 )
+
+_TERMINAL_ESCAPE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|.)")
+
+
+def _terminal_safe(value: object) -> str:
+    text = _TERMINAL_ESCAPE.sub("", str(value))
+    return "".join(
+        char for char in text
+        if char in "\n\t" or not unicodedata.category(char).startswith("C")
+    )
+
+
+def print(*values, **kwargs):
+    """Prevent untrusted listing text from controlling the terminal."""
+    builtins.print(*(_terminal_safe(value) for value in values), **kwargs)
 
 
 def _source_name(source: str) -> str:
@@ -101,6 +120,7 @@ def _print_application(job: object, application: object, answers: dict[str, str]
     print(f"Employer: {job['company']}")
     print(f"Job title: {job['title']}")
     print(f"Application URL: {job['url']}")
+    print(f"Application destination host: {urlsplit(job['url']).hostname}")
     print(f"Source attribution: {_source_name(job['source'])}")
     if job["source_url"]:
         print(f"Source listing: {job['source_url']}")

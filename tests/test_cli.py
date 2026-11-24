@@ -144,3 +144,19 @@ def test_job_delete_removes_saved_record(prepared_job, capsys):
     assert "Deleted job" in capsys.readouterr().out
     assert main(["jobs", "list"]) == 0
     assert "No matching jobs." in capsys.readouterr().out
+
+
+def test_review_removes_terminal_control_sequences(prepared_job, capsys, monkeypatch):
+    from jobcat.applications import prepare_application
+    from jobcat.database import database
+
+    job_id, resume_id = prepared_job
+    with database() as conn:
+        conn.execute("UPDATE jobs SET title=? WHERE id=?", ("\x1b[2J\x1b]0;spoof\x07Engineer", job_id))
+    prepare_application(job_id, resume_id=resume_id)
+    monkeypatch.setattr("builtins.input", lambda _prompt: "no")
+    assert main(["review", str(job_id)]) == 0
+    output = capsys.readouterr().out
+    assert "\x1b" not in output
+    assert "spoof" not in output
+    assert "Application destination host: employer.example" in output

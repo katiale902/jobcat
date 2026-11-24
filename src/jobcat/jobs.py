@@ -48,6 +48,9 @@ def add_job(
     source: str = "manual",
     source_url: str = "",
     external_id: str | None = None,
+    salary_min: int | None = None,
+    salary_max: int | None = None,
+    currency: str = "",
 ) -> tuple[int, bool]:
     validate_web_url(url)
     if source_url:
@@ -69,6 +72,10 @@ def add_job(
                 description, location, int(remote), country, experience,
                 employment_type,
             ),
+        )
+        conn.execute(
+            "INSERT INTO job_details (job_id, salary_min, salary_max, currency) VALUES (?, ?, ?, ?)",
+            (cursor.lastrowid, salary_min, salary_max, currency),
         )
         return int(cursor.lastrowid), True
 
@@ -146,6 +153,8 @@ def _normalize_record(record: dict, source_url: str) -> dict | None:
         return None
     try:
         validate_web_url(url)
+        if listing_url:
+            validate_web_url(listing_url)
     except JobcatError:
         return None
     remote_value = record.get("remote", record.get("remote_ok", False))
@@ -156,6 +165,10 @@ def _normalize_record(record: dict, source_url: str) -> dict | None:
     country = _feed_value(record, "country", "eligible_countries", default=location)
     raw_id = record.get("id", record.get("job_id"))
     external_id = str(raw_id).strip() if isinstance(raw_id, (str, int)) else ""
+    def salary(key: str) -> int | None:
+        value = record.get(key)
+        return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
+
     return {
         "title": title,
         "company": company,
@@ -169,6 +182,9 @@ def _normalize_record(record: dict, source_url: str) -> dict | None:
         "source": source_url,
         "source_url": listing_url or (url if is_remoteok else ""),
         "external_id": external_id or None,
+        "salary_min": salary("salary_min") or salary("min_salary"),
+        "salary_max": salary("salary_max") or salary("max_salary"),
+        "currency": _feed_value(record, "currency", "salary_currency"),
     }
 
 

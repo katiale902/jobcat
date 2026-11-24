@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Your profile{% endblock %}
+{% block content %}
+<p class="eyebrow">YOUR STORY</p><h1>Your career profile</h1>
+<p>Keep this accurate and up to date. Everything stays on this device.</p>
+<div class="two-col">
+<section class="card"><h2>Career details</h2>
+<form method="post" class="form"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+{% for key, label in [('name','Name'),('headline','Professional headline'),('skills','Skills'),('experience','Experience'),('goals','Career goals')] %}
+<label for="{{ key }}">{{ label }}</label>
+{% if key in ['name', 'headline'] %}<input id="{{ key }}" name="{{ key }}" maxlength="10000" value="{{ profile[key] if profile else '' }}">
+{% else %}<textarea id="{{ key }}" name="{{ key }}" rows="4" maxlength="10000">{{ profile[key] if profile else '' }}</textarea>{% endif %}
+{% endfor %}<button>Save profile</button></form></section>
+<section class="card"><h2>Your resumes</h2><p>Upload PDF, DOCX, or UTF-8 text up to 5 MiB. Scanned PDFs require OCR first. Originals are never modified.</p>
+<form method="post" action="{{ url_for('upload_resume') }}" enctype="multipart/form-data" class="form"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label for="resume">Choose a resume</label><input id="resume" name="resume" type="file" accept=".pdf,.docx,.txt" required><button>Import resume</button></form>
+<h3>Imported</h3><ul>{% for resume in resumes %}<li>{{ resume.name }} <small>· {{ resume.created_at }}</small></li>{% else %}<li>No resumes imported yet.</li>{% endfor %}</ul>
+<p class="muted">The latest imported resume is used for matching and drafting. Your profile is saved separately.</p></section>
+</div>
+{% endblock %}

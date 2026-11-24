@@ -5,8 +5,11 @@ from .matching import match_job
 
 def generate_cover_letter(job: object, resume_text: str) -> str:
     result = match_job(job, resume_text)
-    company = getattr(job, "company", "the company")
-    title = getattr(job, "title", "the role")
+    try:
+        company, title = job["company"], job["title"]
+    except (TypeError, KeyError, IndexError):
+        company = getattr(job, "company", "the company")
+        title = getattr(job, "title", "the role")
     skills = ", ".join(result.matching_skills[:5]) or "[add relevant skills from your experience]"
     return (
         f"Dear {company} hiring team,\n\n"

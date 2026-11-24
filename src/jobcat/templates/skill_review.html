@@ -1,0 +1,94 @@
+
+<form
+    method="post"
+    action="{{ url_for('career_dna') }}"
+    class="skill-review-form"
+>
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf }}">
+
+    <input type="hidden"
+           name="action"
+           value="review">
+
+    <input type="hidden"
+           name="review_id"
+           value="{{ skill.review_id }}">
+
+    <div class="skill-review-heading">
+
+        <h4>Does this represent your experience?</h4>
+
+        <p class="muted">
+            You decide what belongs in your professional profile.
+        </p>
+
+    </div>
+
+    <div class="skill-review-note">
+
+        <label for="note-{{ skill.review_id }}">
+            Your clarification
+        </label>
+
+        <textarea
+            id="note-{{ skill.review_id }}"
+            name="note"
+            rows="3"
+            maxlength="2000"
+            placeholder="Add context, correct a finding or explain why it does not apply..."
+        >{{ skill.review_note }}</textarea>
+
+        <small>
+            A clarification is required when correcting a skill.
+        </small>
+
+    </div>
+
+    <div class="skill-review-actions">
+
+        <button
+            type="submit"
+            name="status"
+            value="confirmed"
+            class="review-confirm"
+        >
+            Confirm skill
+        </button>
+
+        <button
+            type="submit"
+            name="status"
+            value="corrected"
+            class="secondary"
+        >
+            Correct finding
+        </button>
+
+        <button
+            type="submit"
+            name="status"
+            value="dismissed"
+            class="review-dismiss"
+        >
+            Dismiss
+        </button>
+
+    </div>
+
+    {% if skill.status != "unreviewed" %}
+
+    <button
+        type="submit"
+        name="status"
+        value="unreviewed"
+        class="quiet review-reset"
+    >
+        Reset review
+    </button>
+
+    {% endif %}
+
+</form>

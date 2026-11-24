@@ -40,7 +40,14 @@ document.addEventListener("DOMContentLoaded", () => {
     /* 01 — Available commands */
 
     const commands = [
-
+{
+    title: "Career DNA",
+    description: "Discover your professional capabilities",
+    keywords: "skills talent experience strengths career intelligence",
+    icon: "◈",
+    group: "Navigation",
+    action: () => navigate(palette.dataset.careerDna)
+},
         {
             title: "Today",
             description: "Open your personal workspace",

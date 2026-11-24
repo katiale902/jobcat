@@ -42,6 +42,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const commands = [
        
 {
+    title: "Compare opportunities",
+    description: "Compare saved jobs side by side",
+    keywords: "compare salary decision benefits shortlist opportunities",
+    icon: "◫",
+    group: "Navigation",
+    action: () => navigate(palette.dataset.comparison)
+},
+
+       
+{
     title: "Job Detective",
     description: "Investigate saved job opportunities",
     keywords: "investigate scam warnings employer salary benefits detective",

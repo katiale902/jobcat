@@ -60,7 +60,9 @@
     <article class="card">
         <span>Detected skills</span>
         <strong>{{ dna.total_skills }}</strong>
-        <small>Awaiting review</small>
+       <small>
+    {{ dna.review_counts.unreviewed }} awaiting review
+</small>
     </article>
 
     <article class="card">
@@ -78,6 +80,76 @@
 </section>
 
 {% if dna.total_skills %}
+
+<section class="section card dna-review-progress">
+
+    <div class="review-progress-header">
+
+        <div>
+
+            <p class="eyebrow">YOUR PROFESSIONAL IDENTITY</p>
+
+            <h2>Make it yours.</h2>
+
+            <p class="muted">
+                Review the capabilities Jobcat has discovered.
+            </p>
+
+        </div>
+
+        <strong class="review-percentage">
+            {{ dna.review_progress }}%
+        </strong>
+
+    </div>
+
+    <progress
+        class="review-progress-bar"
+        value="{{ dna.reviewed_count }}"
+        max="{{ dna.total_skills }}"
+        aria-label="Skill review progress"
+    >
+        {{ dna.review_progress }}%
+    </progress>
+
+    <p class="muted">
+        {{ dna.reviewed_count }} of
+        {{ dna.total_skills }} findings reviewed
+    </p>
+
+    <div class="review-stat-grid">
+
+        <div>
+            <strong>
+                {{ dna.review_counts.confirmed }}
+            </strong>
+            <small>Confirmed</small>
+        </div>
+
+        <div>
+            <strong>
+                {{ dna.review_counts.corrected }}
+            </strong>
+            <small>Corrected</small>
+        </div>
+
+        <div>
+            <strong>
+                {{ dna.review_counts.dismissed }}
+            </strong>
+            <small>Dismissed</small>
+        </div>
+
+        <div>
+            <strong>
+                {{ dna.review_counts.unreviewed }}
+            </strong>
+            <small>Remaining</small>
+        </div>
+
+    </div>
+
+</section>
 
 <section class="section card">
 

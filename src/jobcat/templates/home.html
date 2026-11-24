@@ -27,7 +27,100 @@
     </div>
   </div>
 </section>
+<section class="energy-panel card" id="energy-panel" hidden>
 
+  <div class="energy-heading">
+
+    <p class="eyebrow">YOUR PACE</p>
+
+    <h2>What feels manageable today?</h2>
+
+    <p class="muted">
+      A little progress is still progress.
+      Choose what works for you.
+    </p>
+
+  </div>
+
+  <div class="energy-controls">
+
+    <fieldset>
+
+      <legend>Energy level</legend>
+
+      <div class="choice-group">
+
+        <label class="choice">
+          <input type="radio" name="energy" value="low">
+          <span>Low</span>
+        </label>
+
+        <label class="choice">
+          <input type="radio" name="energy" value="balanced">
+          <span>Balanced</span>
+        </label>
+
+        <label class="choice">
+          <input type="radio" name="energy" value="high">
+          <span>High</span>
+        </label>
+
+      </div>
+
+    </fieldset>
+
+    <fieldset>
+
+      <legend>Available time</legend>
+
+      <div class="choice-group">
+
+        <label class="choice">
+          <input type="radio" name="available-time" value="5">
+          <span>5 min</span>
+        </label>
+
+        <label class="choice">
+          <input type="radio" name="available-time" value="15">
+          <span>15 min</span>
+        </label>
+
+        <label class="choice">
+          <input type="radio" name="available-time" value="30">
+          <span>30 min</span>
+        </label>
+
+        <label class="choice">
+          <input type="radio" name="available-time" value="60">
+          <span>60 min</span>
+        </label>
+
+      </div>
+
+    </fieldset>
+
+  </div>
+
+  <div class="energy-results">
+
+    <h3>Suggested activities</h3>
+
+    <div
+      id="energy-recommendations"
+      aria-live="polite"
+      data-jobs-url="{{ url_for('jobs') }}"
+      data-board-url="{{ url_for('board') }}"
+      data-profile-url="{{ url_for('profile') }}"
+    ></div>
+
+  </div>
+
+  <small>
+    Optional suggestions, not obligations.
+    Time estimates are approximate.
+  </small>
+
+</section>
 <section class="summary" aria-label="Your progress">
 
   <article class="card">

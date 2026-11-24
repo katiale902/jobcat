@@ -1794,3 +1794,560 @@ body.focus-mode #command-toggle {
     }
 
 }
+
+/* =========================================
+   44 — JOB DETECTIVE
+   ========================================= */
+
+.detective-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.detective-heading {
+    max-width: 640px;
+}
+
+.detective-heading h1 {
+    margin-bottom: 12px;
+}
+
+.detective-emblem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+
+    color: var(--accent);
+    background: var(--accent2);
+    border-radius: 22px;
+}
+
+
+/* =========================================
+   45 — INVESTIGATION SELECTOR
+   ========================================= */
+
+.detective-selector {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.detective-selection-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+    width: 100%;
+}
+
+.detective-selection-form button {
+    min-height: 44px;
+}
+
+.detective-case {
+    margin-bottom: 24px;
+}
+
+.detective-case-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.detective-case-heading h2 {
+    margin: 8px 0;
+}
+
+.detective-tag {
+    display: inline-block;
+    margin: 6px 6px 0 0;
+    padding: 5px 10px;
+
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.detective-source {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.detective-original {
+    margin-top: 16px;
+    padding: 18px;
+
+    background: var(--bg);
+    border-radius: 12px;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 420px;
+    overflow-y: auto;
+
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   46 — INVESTIGATION METRICS
+   ========================================= */
+
+.detective-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 24px 0;
+}
+
+.detective-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detective-metric strong {
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -1.5px;
+}
+
+.detective-metric span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.detective-high {
+    color: var(--danger);
+}
+
+.detective-moderate {
+    color: var(--warning);
+}
+
+.detective-positive {
+    color: var(--success);
+}
+
+.detective-disclaimer {
+    margin: 24px 0;
+    padding: 18px 20px;
+
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.detective-disclaimer p {
+    margin: 6px 0 0;
+    color: var(--muted);
+}
+
+
+/* =========================================
+   47 — FINDING CARDS
+   ========================================= */
+
+.detective-findings {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+
+    align-items: start;
+    gap: 16px;
+}
+
+.detective-finding {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.detective-finding-header {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.detective-finding-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.detective-finding-title {
+    flex: 1;
+    min-width: 150px;
+}
+
+.detective-finding-title h3 {
+    margin: 5px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.detective-finding-title small {
+    font-size: 11px;
+}
+
+.detective-severity {
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.severity-high {
+    color: var(--danger);
+    background: color-mix(
+        in srgb,
+        var(--danger) 10%,
+        var(--card)
+    );
+}
+
+.severity-moderate {
+    color: var(--warning);
+    background: color-mix(
+        in srgb,
+        var(--warning) 12%,
+        var(--card)
+    );
+}
+
+.severity-low {
+    color: var(--muted);
+    background: var(--bg);
+}
+
+.detective-explanation {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.detective-evidence summary {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.detective-excerpt {
+    margin: 12px 0 0;
+    padding: 14px;
+
+    background: var(--bg);
+    border-left: 3px solid var(--line);
+    border-radius: 0 8px 8px 0;
+
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.detective-recommendation {
+    padding: 14px;
+    background: var(--accent2);
+    border-radius: 10px;
+}
+
+.detective-recommendation small {
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+}
+
+.detective-recommendation p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.detective-finding-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+
+    color: var(--muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   48 — INFORMATION TRANSPARENCY
+   ========================================= */
+
+.detective-information {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.detective-information:first-child {
+    padding-top: 0;
+}
+
+.detective-information:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.detective-information > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    list-style: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.detective-information > summary::-webkit-details-marker {
+    display: none;
+}
+
+.detective-information > summary::before {
+    content: "+";
+    color: var(--muted);
+}
+
+.detective-information[open] > summary::before {
+    content: "−";
+}
+
+.detective-information > summary > span:first-of-type {
+    flex: 1;
+}
+
+.detective-status {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.detective-status.mentioned {
+    color: var(--success);
+    background: color-mix(
+        in srgb,
+        var(--success) 10%,
+        var(--card)
+    );
+}
+
+.detective-status.missing {
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--line);
+}
+
+.detective-information-body {
+    padding: 10px 0 0 20px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   49 — POSITIVE SIGNALS
+   ========================================= */
+
+.detective-positive-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+
+    align-items: start;
+    gap: 14px;
+}
+
+.detective-positive-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detective-positive-card h3 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.detective-positive-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    color: var(--success);
+    background: color-mix(
+        in srgb,
+        var(--success) 12%,
+        var(--card)
+    );
+
+    border-radius: 10px;
+}
+
+
+/* =========================================
+   50 — EMPLOYER QUESTIONS
+   ========================================= */
+
+.detective-question {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.detective-question:first-child {
+    padding-top: 0;
+}
+
+.detective-question:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.detective-question-number {
+    min-width: 32px;
+    color: var(--accent);
+    font-size: 22px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.detective-question p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   51 — EMPTY STATES AND METHODOLOGY
+   ========================================= */
+
+.detective-empty {
+    padding: 32px 24px;
+    text-align: center;
+}
+
+.detective-empty p {
+    max-width: 500px;
+    margin: 12px auto;
+    line-height: 1.8;
+}
+
+.detective-welcome {
+    padding: 64px 24px;
+}
+
+.detective-empty-symbol {
+    margin-bottom: 20px;
+    color: var(--accent);
+    font-size: 56px;
+}
+
+.detective-methodology {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.detective-methodology code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   52 — RESPONSIVE DETECTIVE
+   ========================================= */
+
+@media (max-width: 1000px) {
+
+    .detective-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    .detective-header {
+        align-items: flex-start;
+    }
+
+    .detective-emblem {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+    }
+
+    .detective-emblem svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .detective-selection-form {
+        grid-template-columns: 1fr;
+    }
+
+    .detective-findings,
+    .detective-positive-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detective-metric strong {
+        font-size: 28px;
+    }
+
+    .detective-welcome {
+        padding: 32px 18px;
+    }
+
+    .detective-case-heading > .button {
+        width: 100%;
+    }
+
+}

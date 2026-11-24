@@ -46,6 +46,20 @@ def _add_column(
         )
 
 
+def _career_preference_foundation(connection, schema):
+
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS career_preferences (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            preferences_json TEXT NOT NULL,
+            schema_version TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+                DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
 # =========================================
 # MIGRATION 1 — CORE APPLICATION
 # =========================================

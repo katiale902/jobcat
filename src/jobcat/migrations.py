@@ -1,10 +1,10 @@
-
 """Versioned, additive SQLite schema migrations.
 
 Migration history:
     1 — Core application schema
     2 — Career intelligence foundation
     3 — Job Detective investigations
+    4 — Career preferences
 """
 
 import sqlite3
@@ -45,20 +45,6 @@ def _add_column(
             f"ADD COLUMN {column} {definition}"
         )
 
-
-def _career_preference_foundation(connection, schema):
-
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS career_preferences (
-            id INTEGER PRIMARY KEY CHECK (id = 1),
-            preferences_json TEXT NOT NULL,
-            schema_version TEXT NOT NULL,
-            updated_at TEXT NOT NULL
-                DEFAULT CURRENT_TIMESTAMP
-        )
-        """
-    )
 
 # =========================================
 # MIGRATION 1 — CORE APPLICATION
@@ -169,11 +155,7 @@ def _core_schema(
         """
     )
 
-(
-    4,
-    "career_preference_foundation",
-    _career_preference_foundation,
-),
+
 
 
 # =========================================
@@ -579,6 +561,28 @@ def _detective_foundation(
 
 
 # =========================================
+# MIGRATION 4 — CAREER PREFERENCES
+# =========================================
+
+def _career_preference_foundation(
+    connection: sqlite3.Connection,
+    _schema: str,
+) -> None:
+
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS career_preferences (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            preferences_json TEXT NOT NULL,
+            schema_version TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+                DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
+
+# =========================================
 # MIGRATION REGISTRY
 # =========================================
 
@@ -600,6 +604,12 @@ MIGRATIONS: tuple[tuple[int, str, Migration], ...] = (
         3,
         "job_detective_foundation",
         _detective_foundation,
+    ),
+
+    (
+        4,
+        "career_preference_foundation",
+        _career_preference_foundation,
     ),
 
 )
@@ -741,6 +751,15 @@ REQUIRED_COLUMNS = {
         "rule_id",
         "status",
         "note",
+        "updated_at",
+    },
+
+    # Career preferences
+
+    "career_preferences": {
+        "id",
+        "preferences_json",
+        "schema_version",
         "updated_at",
     },
 
@@ -951,10 +970,3 @@ def validate_schema(
         raise RuntimeError(
             f"Database schema is invalid: {details}."
         )
-
-"career_preferences": {
-    "id",
-    "preferences_json",
-    "schema_version",
-    "updated_at",
-},

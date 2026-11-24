@@ -1,0 +1,228 @@
+
+<article class="card vault-record">
+
+    <div class="vault-record-header">
+
+        <div class="vault-record-icon"
+             aria-hidden="true">
+
+            {% if record.evidence_type == "employment" %}
+                ▣
+            {% elif record.evidence_type == "education" %}
+                ◇
+            {% elif record.evidence_type == "certification" %}
+                ☆
+            {% elif record.evidence_type == "project" %}
+                &lt;/&gt;
+            {% elif record.evidence_type == "achievement" %}
+                ✧
+            {% else %}
+                ◎
+            {% endif %}
+
+        </div>
+
+        <div class="vault-record-heading">
+
+            <h3>
+                {{ evidence_types.get(
+                    record.evidence_type,
+                    record.evidence_type
+                ) }}
+            </h3>
+
+            <small>
+                Added {{ record.created_at }}
+            </small>
+
+        </div>
+
+        <span class="vault-provenance">
+            {{ record.provenance }}
+        </span>
+
+    </div>
+
+    <p class="vault-description">
+        {{ record.description }}
+    </p>
+
+    {% if record.source_reference %}
+
+    <div class="vault-reference">
+
+        <small>Supporting reference</small>
+
+        <p>{{ record.source_reference }}</p>
+
+    </div>
+
+    {% endif %}
+
+    {% if suggestions.get(record.id) %}
+
+    <div class="vault-suggestions">
+
+        <small>Suggested skill connections</small>
+
+        <div class="dna-tags">
+
+            {% for skill in suggestions.get(record.id, []) %}
+
+            <span class="dna-tag">
+                {{ skill }}
+            </span>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <p class="vault-verification">
+        Not independently verified.
+    </p>
+
+    {% if record.provenance == "user" %}
+
+    <details class="vault-record-actions">
+
+        <summary>Manage evidence</summary>
+
+        <form
+            method="post"
+            action="{{ url_for('evidence_vault') }}"
+            class="vault-form"
+        >
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf }}">
+
+            <input type="hidden"
+                   name="action"
+                   value="update">
+
+            <input type="hidden"
+                   name="evidence_id"
+                   value="{{ record.id }}">
+
+            <div class="vault-field">
+
+                <label for="type-{{ record.id }}">
+                    Category
+                </label>
+
+                <select
+                    id="type-{{ record.id }}"
+                    name="evidence_type"
+                    required
+                >
+
+                    {% for key, label in evidence_types.items() %}
+
+                    <option
+                        value="{{ key }}"
+                        {% if key == record.evidence_type %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ label }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="vault-field">
+
+                <label for="description-{{ record.id }}">
+                    Description
+                </label>
+
+                <textarea
+                    id="description-{{ record.id }}"
+                    name="description"
+                    rows="5"
+                    maxlength="10000"
+                    required
+                >{{ record.description }}</textarea>
+
+            </div>
+
+            <div class="vault-field">
+
+                <label for="reference-{{ record.id }}">
+                    Supporting reference
+                </label>
+
+                <input
+                    id="reference-{{ record.id }}"
+                    name="source_reference"
+                    maxlength="1000"
+                    value="{{ record.source_reference }}"
+                >
+
+            </div>
+
+            <button type="submit">
+                Save changes
+            </button>
+
+        </form>
+
+        <details class="vault-delete">
+
+            <summary>Delete this evidence</summary>
+
+            <form
+                method="post"
+                action="{{ url_for('evidence_vault') }}"
+                class="vault-form"
+            >
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf }}">
+
+                <input type="hidden"
+                       name="action"
+                       value="delete">
+
+                <input type="hidden"
+                       name="evidence_id"
+                       value="{{ record.id }}">
+
+                <p>
+                    This action permanently removes
+                    the evidence record.
+                </p>
+
+                <label for="delete-{{ record.id }}">
+                    Type DELETE to confirm
+                </label>
+
+                <input
+                    id="delete-{{ record.id }}"
+                    name="confirmation"
+                    autocomplete="off"
+                    required
+                >
+
+                <button class="danger" type="submit">
+                    Permanently delete
+                </button>
+
+            </form>
+
+        </details>
+
+    </details>
+
+    {% endif %}
+
+</article>

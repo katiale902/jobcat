@@ -18,6 +18,10 @@ existing integer primary keys while adding stable text identifiers.
 needed for new cross-record evidence and analysis references, but changing
 legacy identifiers is unnecessary and risks compatibility.
 
+**Review update:** Pending migrations and schema validation now share one
+transaction. Migration history is rechecked after acquiring the SQLite write
+lock to avoid concurrent initialization races.
+
 ## 2026-11-24 — Keep unfinished modules disabled
 
 **Decision:** Add separate disabled-by-default flags for Career DNA,

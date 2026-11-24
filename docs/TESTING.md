@@ -20,6 +20,9 @@ Automated tests use temporary SQLite databases, fictional employers and
 synthetic resume text. They cover CLI and dashboard behavior, explicit
 application approval, CSRF/Host/Origin checks, hosted authentication, document
 limits, matching semantics, migrations, data export, and deletion.
+Migration tests cover existing records, separate process restarts, concurrent
+first opens, failure and schema-validation rollback, history validation, and
+foreign-key integrity.
 
 The Career DNA, Evidence Vault, and later intelligence workflows are not yet
 implemented, so there are no end-to-end tests for those planned features.

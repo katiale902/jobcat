@@ -79,6 +79,16 @@ def test_dashboard_profile_and_upload(client):
     assert post(client, "/resume", resume=(io.BytesIO(b"\xff"), "resume.txt")).status_code == 400
 
 
+def test_private_profile_and_resume_text_are_not_logged(client, caplog):
+    marker = "SYNTHETIC_PRIVATE_MARKER"
+    assert post(client, "/profile", name=marker).status_code == 302
+    assert post(
+        client, "/resume", resume=(io.BytesIO(marker.encode()), "example.txt")
+    ).status_code == 302
+    assert client.get("/profile").status_code == 200
+    assert marker not in caplog.text
+
+
 def test_csrf_origin_host_and_headers_protect_local_data(client):
     assert client.post("/data/delete", data={"confirmation": "DELETE"}).status_code == 403
     with client.session_transaction() as session:
@@ -182,13 +192,34 @@ def test_reminders_export_and_deletion(client, prepared_job):
 
 def test_new_career_records_are_exported_and_deleted(client):
     skill_id = new_id()
+    related_skill_id = new_id()
     evidence_id = new_id()
     finding_id = new_id()
+    requirement_id = new_id()
     with database() as conn:
         conn.execute(
             """INSERT INTO skills (id, canonical_name, taxonomy_version)
                VALUES (?, 'data analysis', 'user-v1')""",
             (skill_id,),
+        )
+        conn.execute(
+            """INSERT INTO skills (id, canonical_name, taxonomy_version)
+               VALUES (?, 'research', 'user-v1')""",
+            (related_skill_id,),
+        )
+        conn.execute(
+            "INSERT INTO skill_aliases (skill_id, alias) VALUES (?, 'analysis')",
+            (skill_id,),
+        )
+        conn.execute(
+            """INSERT INTO skill_relations (from_skill_id, to_skill_id, relation_type)
+               VALUES (?, ?, 'related')""",
+            (skill_id, related_skill_id),
+        )
+        conn.execute(
+            """INSERT INTO career_requirements (id, requirement_type, label)
+               VALUES (?, 'skill', 'Analysis')""",
+            (requirement_id,),
         )
         conn.execute(
             """INSERT INTO career_evidence
@@ -212,7 +243,10 @@ def test_new_career_records_are_exported_and_deleted(client):
         )
 
     exported = client.get("/data/export").get_json()
-    assert exported["skills"][0]["id"] == skill_id
+    assert {row["id"] for row in exported["skills"]} == {skill_id, related_skill_id}
+    assert exported["skill_aliases"][0]["skill_id"] == skill_id
+    assert exported["skill_relations"][0]["to_skill_id"] == related_skill_id
+    assert exported["career_requirements"][0]["id"] == requirement_id
     assert exported["career_evidence"][0]["id"] == evidence_id
     assert exported["analysis_findings"][0]["algorithm_version"] == "test-v1"
     assert exported["finding_evidence"][0]["evidence_id"] == evidence_id
@@ -220,10 +254,15 @@ def test_new_career_records_are_exported_and_deleted(client):
     assert post(client, "/data/delete", confirmation="DELETE").status_code == 302
     exported = client.get("/data/export").get_json()
     assert exported["skills"] == []
+    assert exported["skill_aliases"] == []
+    assert exported["skill_relations"] == []
+    assert exported["career_requirements"] == []
     assert exported["career_evidence"] == []
     assert exported["analysis_findings"] == []
     assert exported["finding_evidence"] == []
     assert all(flag["enabled"] == 0 for flag in exported["feature_flags"])
+    with database() as conn:
+        assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
 def test_untrusted_job_text_is_html_escaped(client, prepared_job):

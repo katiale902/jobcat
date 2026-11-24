@@ -189,39 +189,47 @@ REQUIRED_COLUMNS = {
 
 
 def migrate(connection: sqlite3.Connection, schema: str) -> None:
-    """Apply pending migrations atomically and reject unsupported schemas."""
-    connection.execute(
-        """CREATE TABLE IF NOT EXISTS schema_migrations (
-            version INTEGER PRIMARY KEY,
-            name TEXT NOT NULL,
-            applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )"""
-    )
-    current = connection.execute(
-        "SELECT COALESCE(MAX(version), 0) FROM schema_migrations"
-    ).fetchone()[0]
-    latest = MIGRATIONS[-1][0]
-    if current > latest:
-        raise RuntimeError(
-            f"Database schema version {current} is newer than supported version {latest}."
-        )
+    """Apply all pending migrations atomically under a serialized write lock."""
+    has_ledger = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='schema_migrations'"
+    ).fetchone()
+    if has_ledger and _check_history(connection) == len(MIGRATIONS):
+        validate_schema(connection)
+        return
 
-    for version, name, apply in MIGRATIONS:
-        if version <= current:
-            continue
-        connection.execute("BEGIN IMMEDIATE")
-        try:
+    connection.execute("BEGIN IMMEDIATE")
+    try:
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS schema_migrations (
+                version INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )"""
+        )
+        current = _check_history(connection)
+        for version, name, apply in MIGRATIONS[current:]:
             apply(connection, schema)
             connection.execute(
                 "INSERT INTO schema_migrations (version, name) VALUES (?, ?)",
                 (version, name),
             )
-            connection.commit()
-        except Exception:
-            connection.rollback()
-            raise
+        validate_schema(connection)
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
 
-    validate_schema(connection)
+
+def _check_history(connection: sqlite3.Connection) -> int:
+    applied = list(connection.execute(
+        "SELECT version, name FROM schema_migrations ORDER BY version"
+    ))
+    expected = [(version, name) for version, name, _ in MIGRATIONS]
+    if len(applied) > len(expected):
+        raise RuntimeError("Database schema is newer than this version of Jobcat.")
+    if [(row["version"], row["name"]) for row in applied] != expected[:len(applied)]:
+        raise RuntimeError("Database migration history is invalid or unsupported.")
+    return len(applied)
 
 
 def validate_schema(connection: sqlite3.Connection) -> None:

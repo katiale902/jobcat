@@ -42,7 +42,15 @@ continuous dependency and runtime review.
   expansion should add explicit address/redirect restrictions.
 - PDF/DOCX libraries process untrusted files. Resource limits reduce exposure
   but do not eliminate parser vulnerabilities. Keep dependencies patched and
-  use synthetic samples for automated tests.
+  use synthetic samples for automated tests. Jobcat requires pypdf 6.21.4 or
+  newer within the 6.x series; older permitted versions included known
+  resource-exhaustion vulnerabilities such as
+  [GHSA-cggf-277g-3q54](https://github.com/advisories/GHSA-cggf-277g-3q54).
+- The optional hosted Gunicorn 23.0.0 had no matching advisory in the GitHub
+  advisory query at review time. It serves WSGI, not the ASGI parser affected
+  by [CVE-2026-134820](https://nvd.nist.gov/vuln/detail/CVE-2026-134820)
+  (Gunicorn 25.2.0 through versions before 27.0.0). Maintain the current major
+  constraint pending separate compatibility and deployment review.
 - Railway stores private records outside the user's device. Host-level or
   project-level administrators and backups remain within the hosting provider's
   trust boundary; this is not end-to-end encryption.

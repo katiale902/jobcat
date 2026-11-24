@@ -45,8 +45,11 @@ duplication or gives a concrete testability benefit.
 
 SQLite remains the source of truth. `connect()` applies pending migrations
 before returning a connection and validates the presence of required
-foundation columns. Each migration runs in an immediate transaction and is
-recorded in `schema_migrations`. Migrations are additive; existing integer
+foundation columns. Pending migrations run together in one immediate
+transaction and are recorded in `schema_migrations`. Concurrent first opens
+serialize and recheck migration history after acquiring the write lock; a
+failed migration or schema validation rolls back the pending batch.
+Migrations are additive; existing integer
 primary keys and external CLI job IDs remain unchanged.
 
 Stable text IDs are added alongside the existing integer IDs for jobs and the

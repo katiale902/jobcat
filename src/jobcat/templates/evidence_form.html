@@ -1,0 +1,112 @@
+
+<details class="card vault-add" id="add-evidence">
+
+    <summary>
+
+        <span class="vault-add-icon">+</span>
+
+        <span>
+            <strong>Add professional evidence</strong>
+            <small>Capture something you can demonstrate.</small>
+        </span>
+
+    </summary>
+
+    <form
+        method="post"
+        action="{{ url_for('evidence_vault') }}"
+        class="vault-form"
+    >
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf }}">
+
+        <input type="hidden"
+               name="action"
+               value="add">
+
+        <div class="vault-field">
+
+            <label for="evidence-type">
+                Evidence category
+            </label>
+
+            <select
+                id="evidence-type"
+                name="evidence_type"
+                required
+            >
+
+                <option value="">
+                    Choose a category
+                </option>
+
+                {% for key, label in evidence_types.items() %}
+
+                <option value="{{ key }}">
+                    {{ label }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="vault-field">
+
+            <label for="evidence-description">
+                What can you demonstrate?
+            </label>
+
+            <textarea
+                id="evidence-description"
+                name="description"
+                rows="6"
+                maxlength="10000"
+                placeholder="Describe your experience, responsibilities, accomplishments or completed work..."
+                required
+            ></textarea>
+
+            <small>
+                Include specific responsibilities, tools
+                and measurable results when available.
+                Do not invent accomplishments.
+            </small>
+
+        </div>
+
+        <div class="vault-field">
+
+            <label for="evidence-reference">
+                Supporting reference (optional)
+            </label>
+
+            <input
+                id="evidence-reference"
+                name="source_reference"
+                maxlength="1000"
+                placeholder="Portfolio URL, certificate reference or document name"
+            >
+
+            <small>
+                References are stored as text.
+                Jobcat does not automatically visit them.
+            </small>
+
+        </div>
+
+        <p class="vault-privacy-note">
+            Avoid passwords, government identification
+            numbers, confidential employer records and
+            other unnecessary sensitive information.
+        </p>
+
+        <button type="submit">
+            Save evidence
+        </button>
+
+    </form>
+
+</details>

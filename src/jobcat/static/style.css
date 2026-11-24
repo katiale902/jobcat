@@ -3182,3 +3182,774 @@ body.focus-mode #command-toggle {
     }
 
 }
+
+/* =========================================
+   66 — CAREER DISCOVERY HEADER
+   ========================================= */
+
+.discovery-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.discovery-header h1 {
+    margin-bottom: 12px;
+}
+
+.discovery-emblem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+
+    border-radius: 22px;
+    background: var(--accent2);
+    color: var(--accent);
+    font-size: 42px;
+}
+
+
+/* =========================================
+   67 — FEATURE ACTIVATION
+   ========================================= */
+
+.discovery-activation {
+    padding: 56px 32px;
+    text-align: center;
+}
+
+.discovery-activation-symbol {
+    font-size: 64px;
+    color: var(--accent);
+    margin-bottom: 24px;
+}
+
+.discovery-activation > p {
+    max-width: 560px;
+    margin: 16px auto;
+    line-height: 1.8;
+}
+
+.discovery-feature-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 32px 0;
+}
+
+.discovery-feature-list > div {
+    padding: 24px 18px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.discovery-feature-list p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.discovery-activation > small {
+    display: block;
+    max-width: 500px;
+    margin: 24px auto 0;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   68 — DISCOVERY METRICS
+   ========================================= */
+
+.discovery-summary {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+    margin: 24px 0;
+}
+
+.discovery-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.discovery-metric small {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+}
+
+.discovery-metric strong {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -1.5px;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.discovery-metric > span {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+
+/* =========================================
+   69 — DISCOVERY FILTERS
+   ========================================= */
+
+.discovery-filters {
+    margin-bottom: 28px;
+}
+
+.discovery-filter-fields {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 16px;
+}
+
+.discovery-filter-fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.discovery-filter-fields input,
+.discovery-filter-fields select {
+    width: 100%;
+    min-width: 0;
+}
+
+.discovery-filter-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.discovery-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.discovery-checkbox input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+}
+
+.discovery-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+
+/* =========================================
+   70 — CAREER DISCOVERY CARDS
+   ========================================= */
+
+.discovery-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+
+    gap: 18px;
+    align-items: stretch;
+}
+
+.discovery-career-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.discovery-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.discovery-category {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.discovery-card-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    background: var(--accent2);
+    color: var(--accent);
+    border-radius: 8px;
+}
+
+.discovery-career-card h3 {
+    font-size: 21px;
+    line-height: 1.4;
+    letter-spacing: -0.4px;
+    margin: 0;
+}
+
+.discovery-description {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin: 0;
+}
+
+.discovery-classification {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 6px 10px;
+
+    border: 1px solid var(--line);
+    border-radius: 7px;
+
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.pathway-confirmed_core_connections,
+.pathway-confirmed_partial_connections {
+    color: var(--success);
+}
+
+.pathway-potential_core_connections,
+.pathway-supporting_connections {
+    color: var(--accent);
+}
+
+
+/* =========================================
+   71 — SKILL EVIDENCE COVERAGE
+   ========================================= */
+
+.discovery-coverage {
+    padding: 16px;
+    background: var(--bg);
+    border-radius: 10px;
+}
+
+.discovery-coverage-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.discovery-coverage-heading span {
+    font-variant-numeric: tabular-nums;
+}
+
+.discovery-meter {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin: 14px 0;
+    appearance: none;
+}
+
+.discovery-meter::-webkit-meter-bar {
+    background: var(--line);
+    border: 0;
+    border-radius: 20px;
+}
+
+.discovery-meter::-webkit-meter-optimum-value,
+.discovery-meter::-webkit-meter-suboptimum-value,
+.discovery-meter::-webkit-meter-even-less-good-value {
+    background: var(--accent);
+    border-radius: 20px;
+}
+
+.discovery-meter::-moz-meter-bar {
+    background: var(--accent);
+    border-radius: 20px;
+}
+
+.discovery-coverage-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.discovery-confirmed {
+    color: var(--success);
+}
+
+
+/* =========================================
+   72 — PROFESSIONAL CONNECTIONS
+   ========================================= */
+
+.discovery-connections > small,
+.discovery-gaps > small {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+}
+
+.discovery-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.discovery-tag {
+    padding: 5px 9px;
+    background: var(--accent2);
+    color: var(--accent);
+    border-radius: 6px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.discovery-tag.confirmed {
+    background: var(--bg);
+    color: var(--success);
+    border: 1px solid var(--line);
+}
+
+.discovery-gaps {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.discovery-gaps p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+
+.discovery-card-footer {
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.discovery-card-footer .button {
+    display: block;
+    text-align: center;
+    width: 100%;
+}
+
+
+/* =========================================
+   73 — INDIVIDUAL CAREER PATHWAY
+   ========================================= */
+
+.pathway-header {
+    padding: 16px 0 24px;
+}
+
+.pathway-back {
+    display: inline-block;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.pathway-header h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: -1.5px;
+    margin: 12px 0;
+}
+
+.pathway-description {
+    max-width: 700px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+
+/* =========================================
+   74 — SKILL EVIDENCE DETAILS
+   ========================================= */
+
+.pathway-skill-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pathway-skill {
+    padding: 18px;
+}
+
+.pathway-skill summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.pathway-skill summary::-webkit-details-marker {
+    display: none;
+}
+
+.pathway-skill summary::after {
+    content: "+";
+    color: var(--muted);
+    font-size: 18px;
+}
+
+.pathway-skill[open] summary::after {
+    content: "−";
+}
+
+.pathway-skill-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.pathway-skill-heading strong {
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.pathway-skill-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+}
+
+.pathway-skill-status {
+    font-size: 11px;
+}
+
+.skill-confirmed {
+    color: var(--success);
+}
+
+.skill-unreviewed {
+    color: var(--accent);
+}
+
+.skill-needs_clarification {
+    color: var(--warning);
+}
+
+.skill-not_evidenced {
+    color: var(--muted);
+}
+
+.pathway-skill-body {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.pathway-evidence {
+    padding: 14px;
+    margin: 12px 0;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 9px;
+}
+
+.pathway-evidence small {
+    overflow-wrap: anywhere;
+}
+
+.pathway-evidence blockquote {
+    margin: 10px 0;
+    padding-left: 12px;
+    border-left: 2px solid var(--accent);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.pathway-review-note {
+    margin: 14px 0;
+    padding: 14px;
+    background: var(--bg);
+    border-radius: 9px;
+}
+
+.pathway-review-note p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   75 — DEVELOPMENT ROADMAP
+   ========================================= */
+
+.pathway-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.pathway-step:first-child {
+    padding-top: 0;
+}
+
+.pathway-step:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.pathway-step-number {
+    min-width: 38px;
+    font-size: 26px;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.pathway-step-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.pathway-step-content small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.pathway-step-content h3 {
+    margin: 6px 0;
+    font-size: 16px;
+}
+
+.pathway-step-content p {
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 8px 0;
+}
+
+.pathway-step-content a {
+    font-size: 12px;
+}
+
+
+/* =========================================
+   76 — PORTFOLIO PROJECT
+   ========================================= */
+
+.pathway-project {
+    padding: 32px;
+    margin: 28px 0;
+}
+
+.pathway-project-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+
+    background: var(--accent2);
+    color: var(--accent);
+    border-radius: 12px;
+    font-size: 26px;
+    margin-bottom: 20px;
+}
+
+.pathway-project h2 {
+    max-width: 600px;
+    line-height: 1.4;
+}
+
+.pathway-project p {
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.pathway-project small {
+    display: block;
+    max-width: 600px;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   77 — SEARCH STRATEGY
+   ========================================= */
+
+.pathway-search-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+}
+
+.pathway-search-title:first-child {
+    padding-top: 0;
+}
+
+.pathway-search-title:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.pathway-search-title span:last-child {
+    color: var(--accent);
+}
+
+
+/* =========================================
+   78 — EMPTY STATES AND METHODOLOGY
+   ========================================= */
+
+.discovery-empty {
+    padding: 48px 24px;
+    text-align: center;
+}
+
+.discovery-empty > span {
+    font-size: 48px;
+    color: var(--accent);
+}
+
+.discovery-empty p {
+    max-width: 500px;
+    margin: 16px auto;
+    line-height: 1.8;
+}
+
+.discovery-empty .actions {
+    justify-content: center;
+}
+
+.discovery-methodology {
+    margin-top: 28px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+}
+
+.discovery-methodology form {
+    margin-top: 20px;
+}
+
+
+/* =========================================
+   79 — RESPONSIVE DISCOVERY
+   ========================================= */
+
+@media (max-width: 1100px) {
+
+    .discovery-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    .discovery-header {
+        align-items: flex-start;
+    }
+
+    .discovery-emblem {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        font-size: 28px;
+    }
+
+    .discovery-feature-list,
+    .discovery-filter-fields,
+    .discovery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .discovery-activation {
+        padding: 32px 20px;
+    }
+
+    .discovery-metric strong {
+        font-size: 25px;
+    }
+
+    .discovery-filter-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pathway-skill summary {
+        flex-wrap: wrap;
+    }
+
+    .pathway-skill-heading {
+        flex-basis: 65%;
+    }
+
+    .pathway-step {
+        gap: 12px;
+    }
+
+    .pathway-project {
+        padding: 24px;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .discovery-summary {
+        grid-template-columns: 1fr;
+    }
+
+}

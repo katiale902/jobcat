@@ -1,0 +1,165 @@
+
+<dialog
+    id="capture-dialog"
+    class="capture-dialog"
+    aria-labelledby="capture-title"
+>
+
+    <div class="capture-header">
+
+        <div>
+            <p class="eyebrow">NEW OPPORTUNITY</p>
+
+            <h2 id="capture-title">Save a job.</h2>
+
+            <p class="muted">
+                Capture now. Explore later.
+            </p>
+        </div>
+
+        <button
+            type="button"
+            id="capture-close"
+            class="capture-close"
+            aria-label="Close quick capture"
+        >
+            ×
+        </button>
+
+    </div>
+
+    <form
+        id="capture-form"
+        method="post"
+        action="{{ url_for('add_manual_job') }}"
+        class="capture-form"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf }}"
+        >
+
+        <div class="capture-field">
+
+            <label for="capture-job-title">
+                Job title
+            </label>
+
+            <input
+                id="capture-job-title"
+                name="title"
+                placeholder="e.g. Legal Operations Analyst"
+                required
+                autofocus
+            >
+
+        </div>
+
+        <div class="capture-field">
+
+            <label for="capture-company">
+                Company
+            </label>
+
+            <input
+                id="capture-company"
+                name="company"
+                placeholder="Employer name"
+                required
+            >
+
+        </div>
+
+        <div class="capture-field">
+
+            <label for="capture-url">
+                Application URL
+            </label>
+
+            <input
+                id="capture-url"
+                name="url"
+                type="url"
+                placeholder="https://..."
+                required
+            >
+
+            <small>
+                Use the employer's official application link.
+            </small>
+
+        </div>
+
+        <label class="capture-checkbox">
+
+            <input
+                type="checkbox"
+                name="remote"
+                value="1"
+            >
+
+            <span>Remote opportunity</span>
+
+        </label>
+
+        <details class="capture-details">
+
+            <summary>Additional details</summary>
+
+            <div class="capture-field">
+
+                <label for="capture-location">
+                    Location
+                </label>
+
+                <input
+                    id="capture-location"
+                    name="location"
+                    placeholder="City, state or country"
+                >
+
+            </div>
+
+            <div class="capture-field">
+
+                <label for="capture-description">
+                    Job description
+                </label>
+
+                <textarea
+                    id="capture-description"
+                    name="description"
+                    rows="6"
+                    placeholder="Paste the job description here..."
+                ></textarea>
+
+                <small>
+                    Adding a description helps Jobcat compare
+                    the opportunity with your experience.
+                </small>
+
+            </div>
+
+        </details>
+
+        <div class="capture-footer">
+
+            <button
+                type="button"
+                id="capture-cancel"
+                class="secondary"
+            >
+                Cancel
+            </button>
+
+            <button type="submit">
+                Save opportunity
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>

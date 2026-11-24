@@ -1,5 +1,6 @@
 import io
 import json
+import re
 
 import pytest
 from docx import Document
@@ -87,6 +88,63 @@ def test_private_profile_and_resume_text_are_not_logged(client, caplog):
     ).status_code == 302
     assert client.get("/profile").status_code == 200
     assert marker not in caplog.text
+
+
+def test_vault_evidence_reaches_career_dna_and_requires_explicit_review(client):
+    description = "Built a Python reporting tool."
+    assert post(
+        client, "/evidence-vault", action="add", evidence_type="project",
+        description=description,
+    ).status_code == 302
+    vault = client.get("/evidence-vault")
+    assert vault.status_code == 200 and description.encode() in vault.data
+    evidence_id = re.search(rb'name="evidence_id"\s+value="([^"]+)"', vault.data)[1].decode()
+
+    assert description.encode() not in client.get("/career-dna").data
+    assert post(client, "/career-dna", action="review", status="confirmed").status_code == 403
+    assert post(client, "/career-dna", action="toggle", enabled="1").status_code == 302
+    dna = client.get("/career-dna")
+    assert dna.status_code == 200 and description.encode() in dna.data
+    review_id = re.search(rb'name="review_id"\s+value="(dna-[a-f0-9]{64})"', dna.data)[1].decode()
+    assert post(
+        client, "/career-dna", action="review", review_id=review_id,
+        status="confirmed", note="Reviewed by me.",
+    ).status_code == 302
+    assert b"Reviewed by me." in client.get("/career-dna").data
+    assert post(client, "/career-discovery/settings", enabled="1").status_code == 302
+    assert client.get("/career-discovery").status_code == 200
+
+    assert post(
+        client, "/evidence-vault", action="delete", evidence_id=evidence_id,
+    ).status_code == 400
+    assert post(
+        client, "/evidence-vault", action="delete", evidence_id=evidence_id,
+        confirmation="DELETE",
+    ).status_code == 302
+    assert description.encode() not in client.get("/evidence-vault").data
+    assert review_id.encode() not in client.get("/career-dna").data
+
+
+def test_detective_save_and_history_then_compare_saved_opportunities(client):
+    first, _ = add_job(
+        title="Reporting Analyst", company="Example One", url="https://example.test/one",
+        description="Salary range $60,000 to $80,000.",
+    )
+    second, _ = add_job(
+        title="Research Analyst", company="Example Two", url="https://example.test/two",
+    )
+    detective = client.get(f"/job-detective?job_id={first}")
+    assert detective.status_code == 200 and b"Reporting Analyst" in detective.data
+    source_hash = re.search(rb'name="source_hash"\s+value="([a-f0-9]{64})"', detective.data)[1].decode()
+    assert post(client, "/job-detective/save", job_id=first, source_hash=source_hash).status_code == 302
+    history = client.get("/job-detective/history")
+    assert history.status_code == 200 and b"Reporting Analyst" in history.data
+
+    comparison = client.get(f"/compare?job_id={first}&job_id={second}")
+    assert comparison.status_code == 200
+    assert b"Reporting Analyst" in comparison.data and b"Research Analyst" in comparison.data
+    assert b"/static/comparison.js" in comparison.data
+    assert client.get("/static/comparison.js").status_code == 200
 
 
 def test_csrf_origin_host_and_headers_protect_local_data(client):

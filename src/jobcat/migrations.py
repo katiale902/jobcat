@@ -169,6 +169,12 @@ def _core_schema(
         """
     )
 
+(
+    4,
+    "career_preference_foundation",
+    _career_preference_foundation,
+),
+
 
 # =========================================
 # MIGRATION 2 — CAREER INTELLIGENCE

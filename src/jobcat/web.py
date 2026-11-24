@@ -21,6 +21,18 @@ from .database import database
 from .documents import MAX_UPLOAD, save_resume
 from .jobs import JobcatError, add_job, add_source, delete_job, get_job, search_jobs
 from .matching import match_job
+
+from .evidence_vault import (
+    EVIDENCE_TYPES,
+    add_evidence,
+    list_evidence,
+    update_evidence,
+    delete_evidence,
+    evidence_summary,
+)
+
+from .evidence_analysis import build_evidence_map
+
 from .career_dna import (
     build_career_dna,
     identify_transferable_skills,
@@ -259,6 +271,130 @@ def create_app() -> Flask:
         return redirect(url_for("job", job_id=job_id))
 
    
+    @app.route("/evidence-vault", methods=["GET", "POST"])
+    def evidence_vault():
+
+        if request.method == "POST":
+
+            action = request.form.get("action", "")
+
+            evidence_id = request.form.get(
+                "evidence_id", ""
+            )
+
+            evidence_type = request.form.get(
+                "evidence_type", ""
+            )
+
+            description = request.form.get(
+                "description", ""
+            )
+
+            source_reference = request.form.get(
+                "source_reference", ""
+            )
+
+            if action == "add":
+
+                add_evidence(
+                    evidence_type,
+                    description,
+                    source_reference,
+                )
+
+                flash("Evidence added to your vault.")
+
+            elif action == "update":
+
+                update_evidence(
+                    evidence_id,
+                    evidence_type,
+                    description,
+                    source_reference,
+                )
+
+                flash("Evidence updated.")
+
+            elif action == "delete":
+
+                if request.form.get("confirmation") != "DELETE":
+
+                    raise JobcatError(
+                        "Type DELETE to remove this evidence."
+                    )
+
+                delete_evidence(evidence_id)
+
+                flash("Evidence deleted.")
+
+            else:
+
+                abort(400)
+
+            return redirect(url_for("evidence_vault"))
+
+        records = list_evidence()
+
+        summary = evidence_summary(records)
+
+        evidence_map = build_evidence_map(records)
+
+        query = request.args.get(
+            "q", ""
+        ).strip()[:200]
+
+        category = request.args.get(
+            "category", ""
+        )
+
+        if category and category not in EVIDENCE_TYPES:
+
+            abort(400)
+
+        filtered_records = []
+
+        for record in records:
+
+            if category and record["evidence_type"] != category:
+
+                continue
+
+            searchable = " ".join([
+                record["description"],
+                record["source_reference"],
+                EVIDENCE_TYPES.get(
+                    record["evidence_type"], ""
+                ),
+            ]).casefold()
+
+            if query and query.casefold() not in searchable:
+
+                continue
+
+            filtered_records.append(record)
+
+        suggestions_by_evidence = {}
+
+        for capability in evidence_map["capabilities"]:
+
+            for evidence in capability["evidence"]:
+
+                suggestions_by_evidence.setdefault(
+                    evidence["evidence_id"], []
+                ).append(capability["name"])
+
+        return render_template(
+            "evidence_vault.html",
+            records=filtered_records,
+            summary=summary,
+            evidence_map=evidence_map,
+            evidence_types=EVIDENCE_TYPES,
+            suggestions=suggestions_by_evidence,
+            query=query,
+            category=category,
+        )
+
+
     @app.route("/career-dna", methods=["GET", "POST"])
     def career_dna():
 

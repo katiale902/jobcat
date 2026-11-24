@@ -42,6 +42,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const commands = [
        
 {
+    title: "Career Discovery",
+    description: "Explore alternative professional pathways",
+    keywords: "career transition discovery skills profession development future",
+    icon: "✳",
+    group: "Navigation",
+    action: () => navigate(palette.dataset.discovery)
+},
+
+       
+{
     title: "Compare opportunities",
     description: "Compare saved jobs side by side",
     keywords: "compare salary decision benefits shortlist opportunities",

@@ -1,0 +1,105 @@
+
+"""Job Detective browser interface."""
+
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+)
+
+from .database import database
+from .jobs import JobcatError
+from .job_detective import analyze_job
+
+
+detective_bp = Blueprint(
+    "detective",
+    __name__,
+)
+
+
+def get_saved_opportunities():
+
+    with database() as conn:
+        rows = conn.execute(
+            """
+            SELECT
+                id,
+                title,
+                company,
+                location,
+                remote
+            FROM jobs
+            ORDER BY id DESC
+            """
+        ).fetchall()
+
+    return [dict(row) for row in rows]
+
+
+def get_selected_opportunity(job_id):
+
+    with database() as conn:
+        row = conn.execute(
+            """
+            SELECT *
+            FROM jobs
+            WHERE id = ?
+            """,
+            (job_id,),
+        ).fetchone()
+
+    if row is None:
+        raise JobcatError(
+            "The selected opportunity could not be found."
+        )
+
+    return dict(row)
+
+
+@detective_bp.get("/job-detective")
+def dashboard():
+
+    opportunities = get_saved_opportunities()
+
+    selected_job = None
+    analysis = None
+
+    selected_id = request.args.get(
+        "job_id", ""
+    ).strip()
+
+    if selected_id:
+
+        if (
+            not selected_id.isascii()
+            or not selected_id.isdecimal()
+            or len(selected_id) > 18
+            or int(selected_id) <= 0
+        ):
+            raise JobcatError(
+                "Invalid opportunity identifier."
+            )
+
+        selected_job = get_selected_opportunity(
+            int(selected_id)
+        )
+
+        try:
+
+            analysis = analyze_job(
+                selected_job.get("description") or ""
+            )
+
+        except ValueError as error:
+
+            raise JobcatError(
+                str(error)
+            ) from error
+
+    return render_template(
+        "job_detective.html",
+        opportunities=opportunities,
+        selected_job=selected_job,
+        analysis=analysis,
+    )

@@ -42,19 +42,15 @@
 
     <details class="detective-evidence" open>
 
-        <summary>
-
-            Supporting listing text
-
-        </summary>
+        <summary>Supporting listing text</summary>
 
         {% for evidence in finding.evidence %}
 
-        <blockquote class="detective-excerpt">
+            <blockquote class="detective-excerpt">
 
-            {{ evidence.excerpt }}
+                {{ evidence.excerpt }}
 
-        </blockquote>
+            </blockquote>
 
         {% endfor %}
 
@@ -68,11 +64,131 @@
 
     </div>
 
+    <div class="detective-review-status">
+
+        {% if finding.status == "confirmed" %}
+
+            <span class="review-confirmed">
+                ✓ User-confirmed concern
+            </span>
+
+        {% elif finding.status == "dismissed" %}
+
+            <span class="review-dismissed">
+                Dismissed by user
+            </span>
+
+        {% else %}
+
+            <span class="review-pending">
+                Awaiting review
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    {% if investigation and not read_only %}
+
+        <details class="detective-review">
+
+            <summary>Review this finding</summary>
+
+            <form
+                method="post"
+                action="{{ url_for(
+                    'detective.review',
+                    investigation_id=investigation.id
+                ) }}"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="rule_id"
+                    value="{{ finding.rule_id }}"
+                >
+
+                <label>
+                    Personal investigation notes
+
+                    <textarea
+                        name="note"
+                        maxlength="2000"
+                        rows="4"
+                        placeholder="What did you discover?"
+                    >{{ finding.review_note or '' }}</textarea>
+
+                </label>
+
+                <p class="muted">
+
+                    Confirming a finding means you
+                    consider it relevant. It does not
+                    independently verify employer misconduct.
+
+                </p>
+
+                <div class="detective-review-actions">
+
+                    <button
+                        type="submit"
+                        name="status"
+                        value="confirmed"
+                    >
+                        Confirm concern
+                    </button>
+
+                    <button
+                        type="submit"
+                        name="status"
+                        value="dismissed"
+                        class="secondary"
+                    >
+                        Dismiss
+                    </button>
+
+                    {% if finding.status != "unreviewed" %}
+
+                        <button
+                            type="submit"
+                            name="status"
+                            value="unreviewed"
+                            class="quiet"
+                        >
+                            Reset
+                        </button>
+
+                    {% endif %}
+
+                </div>
+
+            </form>
+
+        </details>
+
+    {% elif finding.review_note %}
+
+        <div class="detective-archived-note">
+
+            <small>PERSONAL NOTES</small>
+
+            <p>{{ finding.review_note }}</p>
+
+        </div>
+
+    {% endif %}
+
     <div class="detective-finding-footer">
 
         <span>Rule: {{ finding.rule_id }}</span>
 
-        <span>Unreviewed · Not verified</span>
+        <span>Not independently verified</span>
 
     </div>
 

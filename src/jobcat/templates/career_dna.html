@@ -145,15 +145,38 @@
 
         {% for skill in skills %}
 
-        <details class="dna-skill">
+      <details
+    class="dna-skill"
+    id="{{ skill.review_id }}"
+>
 
             <summary>
 
                 <span>{{ skill.name }}</span>
 
-                <span class="dna-status">
-                    Needs review
-                </span>
+               
+<span class="dna-status status-{{ skill.status }}">
+
+    {% if skill.status == "confirmed" %}
+
+        Confirmed
+
+    {% elif skill.status == "corrected" %}
+
+        Corrected
+
+    {% elif skill.status == "dismissed" %}
+
+        Dismissed
+
+    {% else %}
+
+        Needs review
+
+    {% endif %}
+
+</span>
+
 
             </summary>
 
@@ -181,7 +204,7 @@
                 {% endfor %}
 
             </div>
-
+{% include "skill_review.html" %}
         </details>
 
         {% endfor %}

@@ -9,6 +9,7 @@ from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from jobcat.applications import get_application
 from jobcat.database import database
 from jobcat.documents import extract_resume
+from jobcat.domain import new_id
 from jobcat.jobs import JobcatError, add_job
 from jobcat.web import create_app
 
@@ -177,6 +178,52 @@ def test_reminders_export_and_deletion(client, prepared_job):
     assert post(client, "/data/delete", confirmation="not yet").status_code == 400
     assert post(client, "/data/delete", confirmation="DELETE").status_code == 302
     assert client.get("/data/export").get_json()["jobs"] == []
+
+
+def test_new_career_records_are_exported_and_deleted(client):
+    skill_id = new_id()
+    evidence_id = new_id()
+    finding_id = new_id()
+    with database() as conn:
+        conn.execute(
+            """INSERT INTO skills (id, canonical_name, taxonomy_version)
+               VALUES (?, 'data analysis', 'user-v1')""",
+            (skill_id,),
+        )
+        conn.execute(
+            """INSERT INTO career_evidence
+               (id, evidence_type, description, source_reference, provenance)
+               VALUES (?, 'project', 'Built a report', 'project-1', 'user')""",
+            (evidence_id,),
+        )
+        conn.execute(
+            """INSERT INTO analysis_findings
+               (id, finding_type, explanation, source_reference, confidence, algorithm_version)
+               VALUES (?, 'skill_overlap', 'Supported by project evidence', 'job-1', 'medium', 'test-v1')""",
+            (finding_id,),
+        )
+        conn.execute(
+            """INSERT INTO finding_evidence (finding_id, evidence_id)
+               VALUES (?, ?)""",
+            (finding_id, evidence_id),
+        )
+        conn.execute(
+            "UPDATE feature_flags SET enabled=1 WHERE name='career_dna'"
+        )
+
+    exported = client.get("/data/export").get_json()
+    assert exported["skills"][0]["id"] == skill_id
+    assert exported["career_evidence"][0]["id"] == evidence_id
+    assert exported["analysis_findings"][0]["algorithm_version"] == "test-v1"
+    assert exported["finding_evidence"][0]["evidence_id"] == evidence_id
+
+    assert post(client, "/data/delete", confirmation="DELETE").status_code == 302
+    exported = client.get("/data/export").get_json()
+    assert exported["skills"] == []
+    assert exported["career_evidence"] == []
+    assert exported["analysis_findings"] == []
+    assert exported["finding_evidence"] == []
+    assert all(flag["enabled"] == 0 for flag in exported["feature_flags"])
 
 
 def test_untrusted_job_text_is_html_escaped(client, prepared_job):

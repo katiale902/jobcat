@@ -22,9 +22,22 @@ STOP_WORDS = {
 }
 
 
-def terms(text: str) -> list[str]:
+@dataclass(frozen=True)
+class AnalysisRules:
+    version: str = "keyword-coverage-v1"
+    stop_words: frozenset[str] = frozenset(STOP_WORDS)
+
+
+DEFAULT_RULES = AnalysisRules()
+
+
+def terms(text: str, rules: AnalysisRules = DEFAULT_RULES) -> list[str]:
     words = re.findall(r"[a-zA-Z][a-zA-Z0-9+#.-]{1,}", text.lower())
-    return list(dict.fromkeys(word.strip(".-") for word in words if word not in STOP_WORDS))
+    return list(
+        dict.fromkeys(
+            word.strip(".-") for word in words if word not in rules.stop_words
+        )
+    )
 
 
 @dataclass(frozen=True)
@@ -34,9 +47,12 @@ class MatchResult:
     missing_qualifications: list[str]
     relevant_experience: list[str]
     explanation: str
+    algorithm_version: str = "keyword-coverage-v1"
 
 
-def match_job(job: object, resume_text: str) -> MatchResult:
+def match_job(
+    job: object, resume_text: str, rules: AnalysisRules = DEFAULT_RULES
+) -> MatchResult:
     try:
         description = job["description"]
         title = job["title"]
@@ -45,21 +61,21 @@ def match_job(job: object, resume_text: str) -> MatchResult:
         title = getattr(job, "title", "")
     description = description or ""
     title = title or ""
-    requirements = terms(f"{title} {description}")
+    requirements = terms(f"{title} {description}", rules)
     if not requirements:
         raise JobcatError("This job has no usable title or description to compare.")
-    resume_terms = set(terms(resume_text))
+    resume_terms = set(terms(resume_text, rules))
     matching = [term for term in requirements if term in resume_terms]
     missing = [term for term in requirements if term not in resume_terms]
     score = round(100 * len(matching) / len(requirements))
     relevant = [
         line.strip()[:240]
         for line in resume_text.splitlines()
-        if line.strip() and any(term in set(terms(line)) for term in matching)
+        if line.strip() and any(term in set(terms(line, rules)) for term in matching)
     ][:10]
     explanation = (
         f"Estimated keyword coverage: {len(matching)} of {len(requirements)} "
         "distinct role terms also appear in the resume. This is a transparent "
         "keyword estimate, not a hiring prediction or qualification verification."
     )
-    return MatchResult(score, matching, missing, relevant, explanation)
+    return MatchResult(score, matching, missing, relevant, explanation, rules.version)

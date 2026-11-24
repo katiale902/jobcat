@@ -1,11 +1,13 @@
 # 🐈 Jobcat
 
-**Find jobs. Prepare. Get hired.**
+**See beyond your resume.**
 
-Jobcat is a local-first browser dashboard and command-line assistant for
-organizing a job search, comparing saved roles with your real experience,
-and preparing application drafts. **You stay in control of every application.**
-It also supports an explicitly configured private, single-user Railway pilot.
+Jobcat is a local-first personal career intelligence platform. Its current
+browser dashboard and command-line assistant organize a job search, compare
+saved roles with your experience, and prepare application drafts. **You stay in
+control of every application.** Career DNA and evidence-linked opportunity
+discovery are being built incrementally on this foundation. Jobcat also
+supports an explicitly configured private, single-user Railway pilot.
 
 > Jobcat never submits an application. You review and approve each draft, then
 > submit it yourself on the employer's official website.
@@ -271,6 +273,17 @@ These are ideas, not implemented features.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development and project principles.
 All contributors are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Architecture and implementation status are documented in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+[docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md),
+[docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md),
+[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), and
+[docs/DECISION_LOG.md](docs/DECISION_LOG.md),
+[docs/ANALYSIS_METHODOLOGY.md](docs/ANALYSIS_METHODOLOGY.md),
+[docs/DATA_SOURCES.md](docs/DATA_SOURCES.md),
+[docs/PRIVACY.md](docs/PRIVACY.md), and
+[docs/TESTING.md](docs/TESTING.md).
 
 ## License
 

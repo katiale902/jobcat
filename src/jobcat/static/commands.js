@@ -40,6 +40,16 @@ document.addEventListener("DOMContentLoaded", () => {
     /* 01 — Available commands */
 
     const commands = [
+       
+{
+    title: "Job Detective",
+    description: "Investigate saved job opportunities",
+    keywords: "investigate scam warnings employer salary benefits detective",
+    icon: "⊙",
+    group: "Navigation",
+    action: () => navigate(palette.dataset.detective)
+},
+
 {
     title: "Career DNA",
     description: "Discover your professional capabilities",

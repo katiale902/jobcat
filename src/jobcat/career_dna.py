@@ -181,6 +181,8 @@ def extract_skills(
 
 
 def identify_transferable_skills(
+            if skill.status in {"dismissed", "corrected"}:
+            continue
     skills: list[DetectedSkill]
 ) -> list[dict]:
 

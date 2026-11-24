@@ -951,3 +951,10 @@ def validate_schema(
         raise RuntimeError(
             f"Database schema is invalid: {details}."
         )
+
+"career_preferences": {
+    "id",
+    "preferences_json",
+    "schema_version",
+    "updated_at",
+},

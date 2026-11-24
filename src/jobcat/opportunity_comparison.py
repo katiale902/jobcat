@@ -98,14 +98,12 @@ def load_opportunities(job_ids):
 
     job_ids = validate_job_ids(job_ids)
 
-    placeholders = ", ".join(
-        "?" for _ in job_ids
-    )
+    parameters = [*job_ids, *([None] * (MAX_OPPORTUNITIES - len(job_ids)))]
 
     with database() as conn:
 
         rows = conn.execute(
-            f"""
+            """
             SELECT
                 j.*,
                 d.salary_min AS listed_salary_min,
@@ -116,9 +114,9 @@ def load_opportunities(job_ids):
             LEFT JOIN job_details d
                 ON d.job_id = j.id
 
-            WHERE j.id IN ({placeholders})
+            WHERE j.id IN (?, ?, ?, ?)
             """,
-            job_ids,
+            parameters,
         ).fetchall()
 
     records = {

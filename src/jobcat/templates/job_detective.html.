@@ -212,7 +212,7 @@
 
 {% else %}
 
-
+{% include "detective_controls.html" %}
 <!-- ANALYSIS SUMMARY -->
 
 <section class="detective-metrics">

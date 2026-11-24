@@ -39,7 +39,7 @@
     </p>
 
     <form method="post"
-          action="{{ url_for('career_dna') }}">
+          action="{{ url_for('career_dna') }}"> <input type="hidden" name="action" value="toggle">
 
         <input type="hidden"
                name="csrf_token"
@@ -286,7 +286,7 @@
     </details>
 
     <form method="post"
-          action="{{ url_for('career_dna') }}">
+          action="{{ url_for('career_dna') }}"> <input type="hidden" name="action" value="toggle">
 
         <input type="hidden"
                name="csrf_token"

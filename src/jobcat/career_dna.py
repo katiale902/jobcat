@@ -44,7 +44,7 @@ class DetectedSkill:
     name: str
     category: str
     status: str = "unreviewed"
-        review_id: str = ""
+    review_id: str = ""
     review_note: str = ""
 
     evidence: list[SkillEvidence] = field(
@@ -181,14 +181,14 @@ def extract_skills(
 
 
 def identify_transferable_skills(
-            if skill.status in {"dismissed", "corrected"}:
-            continue
     skills: list[DetectedSkill]
 ) -> list[dict]:
 
     suggestions = {}
 
     for skill in skills:
+        if skill.status in {"dismissed", "corrected"}:
+            continue
 
         for capability in TRANSFERABLE_SKILLS.get(
             skill.skill_id, []

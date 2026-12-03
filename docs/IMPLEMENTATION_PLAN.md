@@ -65,8 +65,8 @@ incremental; existing workflows and records take precedence over a rewrite.
 
 - Add repositories/services around the new tables when a consuming feature is
   introduced; do not build unused abstraction layers.
-- Add migration backups/restore guidance and broader failure-injection tests
-  before introducing more complex migrations.
+- Add migration backups/restore guidance before introducing more complex
+  migrations.
 - Add accessible reusable UI components as new dashboard workflows are built.
 - Keep any future feed configuration behind SSRF protections and explicit
   authorization; do not expand feed access by default.

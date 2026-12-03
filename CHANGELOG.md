@@ -18,3 +18,10 @@
 
 - Existing CLI and dashboard workflows, integer database IDs, local-first
   storage, manual application approval, and submission confirmation.
+
+### Fixed
+
+- Serialize first-time database migration and roll back all pending changes if
+  a migration or schema validation fails.
+- Require pypdf 6.21.4 or newer within the existing upper major bound to avoid
+  known vulnerabilities in older document-parser versions.

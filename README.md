@@ -49,9 +49,11 @@ Users review and approve their application materials before submitting them inde
 
 ## Career Intelligence Workspace
 
-The following modules are being integrated into the development version of Jobcat.
-
-Code has been prepared for these features, but combined runtime, integration, and deployment verification remain pending.
+These modules are available in the development dashboard. Automated tests
+exercise adding and deleting vault evidence, reviewing a Career DNA finding,
+opening Career Discovery, saving and viewing a Job Detective investigation,
+and comparing saved opportunities. This is not full browser or deployment
+verification. Reverse Job Matching is not yet a dashboard feature.
 
 ### 🧬 Career DNA
 
@@ -798,7 +800,8 @@ jobcat-web
 
 ### Career Intelligence
 
-The following features have code prepared and remain pending combined integration verification.
+These modules are implemented in the development dashboard. See the
+[testing guide](docs/TESTING.md) for what has been verified.
 
 - [x] Career DNA
 - [x] Evidence Vault

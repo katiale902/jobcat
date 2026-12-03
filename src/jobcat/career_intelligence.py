@@ -1,11 +1,20 @@
 
 """Evidence-to-skill analysis and Career DNA integration."""
 
-from .career_dna import extract_skills
+from .career_dna import build_career_dna, extract_skills, identify_transferable_skills
 from .evidence_vault import list_evidence
+from .skill_reviews import apply_reviews
 
 
 ANALYSIS_VERSION = "evidence-analysis-1.1.0"
+
+
+def build_professional_intelligence(sources):
+    """Combine profile and vault evidence, then apply explicit skill reviews."""
+    combined = {**sources, **get_evidence_sources()}
+    dna = apply_reviews(build_career_dna(combined))
+    dna["transferable_skills"] = identify_transferable_skills(dna["skills"])
+    return {"career_dna": dna, "source_count": len(combined)}
 
 
 def get_evidence_sources(records=None):

@@ -84,3 +84,12 @@ def test_negation_stays_in_its_own_clause(text, flagged):
 def test_every_dealbreaker_can_be_detected():
     detectable = {rule["id"] for rule in DETECTIVE_RULES} | {"unclear_compensation"}
     assert set(DEALBREAKERS) <= detectable
+
+
+@pytest.mark.parametrize("text", ["a." * 100_000, "x+.-" * 50_000, "no experience needed $" * 9_000])
+def test_adversarial_long_input_stays_fast(text):
+    import time
+
+    started = time.perf_counter()
+    analyze_job(text)
+    assert time.perf_counter() - started < 2

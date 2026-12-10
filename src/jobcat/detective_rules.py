@@ -172,7 +172,7 @@ DETECTIVE_RULES = (
         "title": "Recruiter uses a personal email address",
         "severity": "low",
         "patterns": (
-            r"\b[\w.+-]+@(?:gmail|yahoo|outlook|hotmail|aol|proton(?:mail)?|icloud)\.(?:com|me)\b",
+            r"(?<![\w.+-])[\w.+-]{1,64}@(?:gmail|yahoo|outlook|hotmail|aol|proton(?:mail)?|icloud)\.(?:com|me)\b",
         ),
         "explanation": (
             "Hiring contacts at established employers usually "

@@ -42,6 +42,9 @@ SCAMS = [
     ("urgency", "You must respond within 24 hours or the position goes to someone else."),
     ("unpaid_trial", "Candidates complete an unpaid trial shift on Saturday."),
     ("mandatory_overtime", "Mandatory overtime during the holiday season."),
+    ("income_promises", "Home Based Payroll Data Entry Clerk Position - Earn $100-$200 Daily"),
+    ("home_clerical_role", "Work from home as a typist. Flexible hours."),
+    ("urgency", "We are urgently hiring administrative assistants."),
 ]
 
 
@@ -62,6 +65,9 @@ LEGITIMATE = [
     "There is no application fee. We will never ask you to pay for training or equipment.",
     "Trust and Safety Analyst. Review reports of scams that ask applicants to pay fees or share bank details.",
     "Overtime is paid at time and a half when needed. Paid trial week at full rate.",
+    "Payroll Specialist, hybrid. Run bi-weekly payroll for 400 employees. $58,000-$66,000 a year.",
+    "Remote Customer Support Associate. $19 an hour, full benefits, paid training.",
+    "Data entry is a small part of this office manager role. Urgent care clinic in Austin.",
 ]
 
 
@@ -79,6 +85,13 @@ def test_legitimate_listing_has_no_serious_warning(text):
 ])
 def test_negation_stays_in_its_own_clause(text, flagged):
     assert ("upfront_payment" in rule_ids(text)) is flagged
+
+
+def test_every_rule_has_a_kind():
+    from jobcat.detective_rules import RULE_KINDS
+
+    for rule in DETECTIVE_RULES:
+        assert rule["kind"] in RULE_KINDS, rule["id"]
 
 
 def test_every_dealbreaker_can_be_detected():

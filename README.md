@@ -101,6 +101,20 @@ Investigate opportunities before committing to them.
 
 Job Detective identifies language patterns and potential concerns. It does not independently determine whether an employer is fraudulent.
 
+Warnings come in two kinds. **Scam warning signs** (upfront fees, early requests for an SSN or bank details, chat-app interviews, gift cards, reshipping, home-based clerical bait) suggest recruitment fraud. **Workplace concerns** (commission-only pay, constant availability, mandatory overtime) are worth clarifying but appear on many genuine jobs.
+
+#### Measured accuracy
+
+Against [EMSCAD](https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction), 17,880 real job ads from 2012 to 2014 with 866 labelled fraudulent, rules 1.2.0 give:
+
+| Measure | Result |
+| --- | --- |
+| Fake postings with a scam warning | 102 of 866 (11.8%) |
+| Real postings with a scam warning | 13 of 17,014 (0.08%) |
+| Scam warnings that were on fake postings | 88.7% |
+
+Most fake postings in this dataset look like ordinary job ads; the requests for money or personal data come later, in messages. Job Detective is strongest on that later stage, which the regression corpus in `tests/test_job_detective.py` covers. Three rules added in 1.2.0 were tuned on half of the dataset and checked on the other half (12.9% of held-out fakes caught, 3 of 8,536 real postings warned). Reproduce with `python scripts/benchmark_emscad.py`, which downloads the CC0 dataset once into a cache folder. The dataset is not stored in this repository.
+
 ### ◫ Opportunity Comparison
 
 Compare employment opportunities side by side.

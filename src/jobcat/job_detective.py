@@ -160,6 +160,7 @@ def analyze_warning_signs(text):
 
         findings.append({
             "rule_id": rule["id"],
+            "kind": rule["kind"],
             "category": rule["category"],
             "title": rule["title"],
             "severity": rule["severity"],

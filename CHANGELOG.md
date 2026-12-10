@@ -4,6 +4,14 @@
 
 ### Added
 
+- Job Detective rules 1.2.0: rules carry a `kind`, either `scam` or
+  `workplace`, so fraud warning signs are no longer mixed with legitimate-job
+  concerns. New posting-stage scam signs found in the EMSCAD dataset:
+  home-based clerical roles, "earn $X daily" pay claims and urgent hiring
+  language.
+- `scripts/benchmark_emscad.py` measures Job Detective on the 17,880-posting
+  EMSCAD dataset: 11.8% of fake postings get a scam warning, against 0.08% of
+  real ones.
 - Job Detective rules 1.1.0: new warnings for chat-app interviews
   (Telegram, WhatsApp), gift card requests, cryptocurrency pay, package
   reshipping, personal email recruiters, unpaid trial work and mandatory

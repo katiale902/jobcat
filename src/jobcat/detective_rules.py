@@ -1,7 +1,13 @@
 
 """Versioned rules for Jobcat's listing intelligence engine."""
 
-RULES_VERSION = "1.1.0"
+RULES_VERSION = "1.2.0"
+
+# Each warning rule has a kind:
+#   "scam"      - a recruitment fraud warning sign
+#   "workplace" - a legitimate-job concern worth clarifying (pay model,
+#                 hours, culture), not evidence of fraud
+RULE_KINDS = ("scam", "workplace")
 
 
 DETECTIVE_RULES = (
@@ -12,6 +18,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "upfront_payment",
+        "kind": "scam",
         "category": "Recruitment safety",
         "title": "Potential upfront payment request",
         "severity": "high",
@@ -36,6 +43,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "financial_transfer",
+        "kind": "scam",
         "category": "Recruitment safety",
         "title": "Potential financial transfer request",
         "severity": "high",
@@ -59,6 +67,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "sensitive_information",
+        "kind": "scam",
         "category": "Recruitment safety",
         "title": "Potential early sensitive data request",
         "severity": "high",
@@ -82,6 +91,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "off_platform_interview",
+        "kind": "scam",
         "category": "Recruitment safety",
         "title": "Interview moved to a chat app",
         "severity": "high",
@@ -105,6 +115,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "gift_cards",
+        "kind": "scam",
         "category": "Recruitment safety",
         "title": "Asked to buy gift cards",
         "severity": "high",
@@ -126,6 +137,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "crypto_payment",
+        "kind": "scam",
         "category": "Compensation",
         "title": "Pay offered in cryptocurrency",
         "severity": "moderate",
@@ -145,6 +157,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "reshipping",
+        "kind": "scam",
         "category": "Recruitment safety",
         "title": "Package reshipping duties",
         "severity": "high",
@@ -167,7 +180,31 @@ DETECTIVE_RULES = (
     },
 
     {
+        "id": "home_clerical_role",
+        "kind": "scam",
+        "category": "Recruitment safety",
+        "title": "Home-based clerical role",
+        "severity": "moderate",
+        "patterns": (
+            r"\b(?:home[- ]based|work from home|work-from-home)\b[^.!?\n]{0,80}\b(?:data entry|typist|clerk|clerical|payroll)\b",
+            r"\b(?:data entry|typist|clerk|clerical)\b[^.!?\n]{0,80}\b(?:home[- ]based|work from home)\b",
+        ),
+        "explanation": (
+            "Home-based data entry, typing and payroll clerk roles are "
+            "among the most common fake job postings. Many genuine "
+            "remote roles exist, so this is a prompt to verify, not a "
+            "verdict."
+        ),
+        "recommendation": (
+            "Find the role on the employer's own careers site and "
+            "confirm how you would be paid before sharing personal "
+            "details."
+        ),
+    },
+
+    {
         "id": "personal_email_contact",
+        "kind": "scam",
         "category": "Recruitment process",
         "title": "Recruiter uses a personal email address",
         "severity": "low",
@@ -191,6 +228,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "commission_only",
+        "kind": "workplace",
         "category": "Compensation",
         "title": "Commission-only compensation",
         "severity": "moderate",
@@ -212,6 +250,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "income_promises",
+        "kind": "scam",
         "category": "Compensation",
         "title": "Unusually strong income promises",
         "severity": "moderate",
@@ -222,6 +261,7 @@ DETECTIVE_RULES = (
             r"\bearn thousands per day\b",
             r"\bearn (?:up to |over )?\$\s?\d[\d,]*\+? (?:per|a|every) (?:day|week)\b[^.!?\n]{0,60}\b(?:no experience|from (?:your )?(?:home|phone))\b",
             r"\bno experience (?:needed|required|necessary)\b[^.!?\n]{0,60}\$\s?\d[\d,]* (?:per|a|every) (?:day|week)\b",
+            r"\bearn (?:up to |over |as much as )?\$\s?\d[\d,]*(?:\s*(?:-|–|to)\s*\$?\s?\d[\d,]*)?\+? ?(?:daily|per day|a day)\b",
         ),
         "explanation": (
             "The listing contains unusually strong "
@@ -239,6 +279,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "constant_availability",
+        "kind": "workplace",
         "category": "Work-life boundaries",
         "title": "Potential constant availability",
         "severity": "moderate",
@@ -260,6 +301,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "extreme_pressure",
+        "kind": "workplace",
         "category": "Workload",
         "title": "Potential workload pressure",
         "severity": "moderate",
@@ -280,6 +322,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "mandatory_overtime",
+        "kind": "workplace",
         "category": "Workload",
         "title": "Mandatory overtime",
         "severity": "moderate",
@@ -301,6 +344,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "unpaid_trial",
+        "kind": "workplace",
         "category": "Compensation",
         "title": "Unpaid trial work",
         "severity": "moderate",
@@ -321,6 +365,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "ambiguous_responsibilities",
+        "kind": "workplace",
         "category": "Role clarity",
         "title": "Potentially broad responsibilities",
         "severity": "low",
@@ -346,6 +391,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "culture_boundaries",
+        "kind": "workplace",
         "category": "Workplace culture",
         "title": "Culture language worth clarifying",
         "severity": "low",
@@ -366,6 +412,7 @@ DETECTIVE_RULES = (
 
     {
         "id": "urgency",
+        "kind": "scam",
         "category": "Recruitment process",
         "title": "Potential recruitment pressure",
         "severity": "moderate",
@@ -375,6 +422,7 @@ DETECTIVE_RULES = (
             r"\bpayment required today\b",
             r"\b(?:must|need to) (?:respond|reply|accept|decide) within (?:\d+|one|two|24|48) (?:hours?|minutes)\b",
             r"\bonly \d+ (?:spots|positions|seats) left\b",
+            r"\b(?:urgently (?:hiring|needed|required|looking)|urgent(?:ly)? (?:requirement|opening|vacancy|position))\b",
         ),
         "explanation": (
             "The listing contains language that may "

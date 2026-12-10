@@ -65,11 +65,16 @@ def is_negated(text, start, end):
 
     before = text[max(0, start - 80):start]
 
-    # Avoid carrying negation across sentences.
+    # Negation only counts in the same clause, so "No interview needed,
+    # just pay a fee" is not read as "no fee".
     before = re.split(
-        r"[.!?;\n]",
+        r"[.!?;:,\n]|\b(?:but|just|then|and|so)\b",
         before,
+        flags=re.IGNORECASE,
     )[-1]
+
+    # ...and only when it is close to the match ("never ask you to pay").
+    before = " ".join(before.split()[-5:])
 
     after = text[end:min(len(text), end + 40)]
 
@@ -155,6 +160,7 @@ def analyze_warning_signs(text):
 
         findings.append({
             "rule_id": rule["id"],
+            "kind": rule["kind"],
             "category": rule["category"],
             "title": rule["title"],
             "severity": rule["severity"],

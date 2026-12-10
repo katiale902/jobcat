@@ -1,7 +1,7 @@
 
 """Versioned rules for Jobcat's listing intelligence engine."""
 
-RULES_VERSION = "1.0.0"
+RULES_VERSION = "1.1.0"
 
 
 DETECTIVE_RULES = (
@@ -16,9 +16,13 @@ DETECTIVE_RULES = (
         "title": "Potential upfront payment request",
         "severity": "high",
         "patterns": (
-            r"\bpay (?:an? |the )?(?:application|registration|training) fee\b",
+            r"\bpay (?:an? |the )?(?:application|registration|training|onboarding|processing|placement) fee\b",
+            r"\b(?:application|registration|training|onboarding|processing|placement|starter kit) fee (?:of \$?\d[\d,.]* )?(?:is |will be )?(?:required|due|payable)\b",
+            r"\b(?:one-time|refundable) (?:\$\d[\d,.]* )?(?:fee|deposit)\b",
             r"\bupfront payment required\b",
+            r"\bpay for (?:your )?(?:own )?(?:training|training materials|starter kit|background check|equipment|software license)\b",
             r"\bpurchase (?:your own |our )?equipment from us\b",
+            r"\b(?:buy|purchase) (?:your )?(?:equipment|supplies|laptop) from (?:our|an?) (?:approved|preferred|designated) vendor\b",
         ),
         "explanation": (
             "The listing contains language suggesting "
@@ -37,6 +41,8 @@ DETECTIVE_RULES = (
         "severity": "high",
         "patterns": (
             r"\bdeposit (?:a |the )?check\b",
+            r"\b(?:mail|send) you a (?:check|cheque)\b[^.!?\n]{0,60}\b(?:buy|purchase|equipment|supplies|vendor)\b",
+            r"\b(?:send|return|wire|transfer) (?:back )?the (?:remainder|difference|excess|rest)\b[^.!?\n]{0,40}\b(?:Zelle|Cash ?App|Venmo|PayPal|wire transfer|Western Union|MoneyGram|bitcoin|gift cards?)\b",
             r"\btransfer funds on our behalf\b",
             r"\breceive and forward payments\b",
             r"\buse your personal bank account\b",
@@ -60,6 +66,9 @@ DETECTIVE_RULES = (
             r"\bsend your social security number\b",
             r"\bprovide your bank details to apply\b",
             r"\bsubmit your banking credentials\b",
+            r"\b(?:send|provide|submit|share|email|text) (?:us |me )?(?:your |a copy of your |a photo of your )?(?:SSN|social security (?:number|card))\b",
+            r"\b(?:send|provide|submit|share|email|text) (?:us |me )?(?:your )?(?:bank account|routing) (?:and routing )?(?:number|details|information)\b",
+            r"\b(?:SSN|social security number|bank (?:account|details)|routing number|photo of your (?:ID|driver'?s license|passport))\b[^.!?\n]{0,60}\bbefore (?:the|your|an|any) (?:interview|offer)\b",
         ),
         "explanation": (
             "The listing appears to request sensitive "
@@ -68,6 +77,111 @@ DETECTIVE_RULES = (
         "recommendation": (
             "Verify the employer and recruitment process "
             "before sharing sensitive information."
+        ),
+    },
+
+    {
+        "id": "off_platform_interview",
+        "category": "Recruitment safety",
+        "title": "Interview moved to a chat app",
+        "severity": "high",
+        "patterns": (
+            r"\b(?:interview|interviews|screening)[^.!?\n]{0,60}\b(?:on|via|through|over) (?:Telegram|WhatsApp|Signal|Wickr|Google Hangouts|Hangouts|Skype chat|text message)\b",
+            r"\b(?:add|contact|message|text) (?:our |the )?(?:hiring manager|recruiter|HR|supervisor)[^.!?\n]{0,40}\b(?:on|via) (?:Telegram|WhatsApp|Signal|Wickr)\b",
+            r"\bno (?:phone|video) (?:call|interview)s? (?:needed|required)\b",
+        ),
+        "explanation": (
+            "Legitimate employers rarely interview through "
+            "text-only chat apps. Moving a hiring conversation "
+            "to Telegram, WhatsApp or similar apps is a common "
+            "pattern in job scams."
+        ),
+        "recommendation": (
+            "Ask for a video or phone interview and confirm the "
+            "recruiter through the employer's official website "
+            "or main phone number."
+        ),
+    },
+
+    {
+        "id": "gift_cards",
+        "category": "Recruitment safety",
+        "title": "Asked to buy gift cards",
+        "severity": "high",
+        "patterns": (
+            r"\b(?:you (?:will|would|must|need to|may need to)|asked to|task (?:is|will be) to|required to) (?:buy|purchase) (?:\w+ )?gift cards?\b",
+            r"\b(?:buy|purchase) (?:\w+ )?gift cards? (?:for|on behalf of) (?:our |the )?(?:clients|company|us|manager|supervisor|CEO|office)\b",
+            r"\bsend (?:us |me )?(?:the )?(?:gift card )?codes\b",
+        ),
+        "explanation": (
+            "Employers do not ask staff to buy gift cards and send "
+            "the codes. Gift card payments are hard to trace or "
+            "reverse, which is why they are common in job scams."
+        ),
+        "recommendation": (
+            "Do not buy gift cards for an employer, even with a "
+            "promise of reimbursement."
+        ),
+    },
+
+    {
+        "id": "crypto_payment",
+        "category": "Compensation",
+        "title": "Pay offered in cryptocurrency",
+        "severity": "moderate",
+        "patterns": (
+            r"\b(?:get paid|paid|pay you|salary|wages)[^.!?\n]{0,20}\b(?:in|via|with) (?:bitcoin|BTC|USDT|crypto(?:currency)?|ethereum)\b",
+        ),
+        "explanation": (
+            "Wages paid in cryptocurrency are unusual and hard to "
+            "recover if something goes wrong. Some legitimate "
+            "crypto companies offer it as an option."
+        ),
+        "recommendation": (
+            "Ask whether standard payroll in your currency is "
+            "available and how taxes are withheld."
+        ),
+    },
+
+    {
+        "id": "reshipping",
+        "category": "Recruitment safety",
+        "title": "Package reshipping duties",
+        "severity": "high",
+        "patterns": (
+            r"\b(?:package |parcel )?reshipping (?:coordinator|agent|manager|assistant|specialist|inspector|job|position|role)\b",
+            r"\bpackage (?:forwarding|reshipping) (?:job|position|role|work)\b",
+            r"\breceive (?:packages|parcels|merchandise) (?:at|to) your (?:home|address|residence)\b",
+            r"\b(?:relabel|repackage) (?:them|packages|parcels|the items)\b[^.!?\n]{0,60}\b(?:forward|ship|send)\b",
+        ),
+        "explanation": (
+            "Receiving and forwarding packages from home is a "
+            "common way to move goods bought with stolen "
+            "payment details."
+        ),
+        "recommendation": (
+            "Verify the company independently. Do not accept or "
+            "forward packages for an employer you have not "
+            "confirmed."
+        ),
+    },
+
+    {
+        "id": "personal_email_contact",
+        "category": "Recruitment process",
+        "title": "Recruiter uses a personal email address",
+        "severity": "low",
+        "patterns": (
+            r"\b[\w.+-]+@(?:gmail|yahoo|outlook|hotmail|aol|proton(?:mail)?|icloud)\.(?:com|me)\b",
+        ),
+        "explanation": (
+            "Hiring contacts at established employers usually "
+            "use a company email domain. A free personal address "
+            "is not proof of fraud but is worth checking."
+        ),
+        "recommendation": (
+            "Confirm the contact on the employer's official "
+            "careers page before sending documents."
         ),
     },
 
@@ -106,6 +220,8 @@ DETECTIVE_RULES = (
             r"\bget rich quick\b",
             r"\bunlimited income with no experience\b",
             r"\bearn thousands per day\b",
+            r"\bearn (?:up to |over )?\$\s?\d[\d,]*\+? (?:per|a|every) (?:day|week)\b[^.!?\n]{0,60}\b(?:no experience|from (?:your )?(?:home|phone))\b",
+            r"\bno experience (?:needed|required|necessary)\b[^.!?\n]{0,60}\$\s?\d[\d,]* (?:per|a|every) (?:day|week)\b",
         ),
         "explanation": (
             "The listing contains unusually strong "
@@ -150,7 +266,6 @@ DETECTIVE_RULES = (
         "patterns": (
             r"\bwork under extreme pressure\b",
             r"\bextremely high[- ]pressure environment\b",
-            r"\bmandatory unpaid overtime\b",
             r"\bwork until the job is done\b",
         ),
         "explanation": (
@@ -160,6 +275,47 @@ DETECTIVE_RULES = (
         "recommendation": (
             "Ask about staffing levels, typical weekly "
             "hours and workload management."
+        ),
+    },
+
+    {
+        "id": "mandatory_overtime",
+        "category": "Workload",
+        "title": "Mandatory overtime",
+        "severity": "moderate",
+        "patterns": (
+            r"\bmandatory (?:unpaid )?overtime\b",
+            r"\bovertime (?:is )?(?:mandatory|required|expected)\b",
+            r"\b(?:must|required to|expected to) work overtime\b",
+            r"\bunpaid overtime\b",
+        ),
+        "explanation": (
+            "The listing says overtime is required rather "
+            "than occasional or voluntary."
+        ),
+        "recommendation": (
+            "Ask how often overtime happens, whether it is "
+            "paid and how much notice is given."
+        ),
+    },
+
+    {
+        "id": "unpaid_trial",
+        "category": "Compensation",
+        "title": "Unpaid trial work",
+        "severity": "moderate",
+        "patterns": (
+            r"\bunpaid (?:trial|test|probation(?:ary)?)(?: period| shift| day| week| project| task)?\b",
+            r"\b(?:trial|test) (?:shift|day|week|project|task)s? (?:is |are )?(?:unpaid|not paid|without pay)\b",
+            r"\bfree (?:sample|test) (?:work|project|task)\b",
+        ),
+        "explanation": (
+            "The listing asks for work before hiring "
+            "without pay."
+        ),
+        "recommendation": (
+            "Ask whether trial work is paid, how long it "
+            "lasts and who owns what you produce."
         ),
     },
 
@@ -217,6 +373,8 @@ DETECTIVE_RULES = (
             r"\baccept the offer immediately\b",
             r"\bno time to review the contract\b",
             r"\bpayment required today\b",
+            r"\b(?:must|need to) (?:respond|reply|accept|decide) within (?:\d+|one|two|24|48) (?:hours?|minutes)\b",
+            r"\bonly \d+ (?:spots|positions|seats) left\b",
         ),
         "explanation": (
             "The listing contains language that may "

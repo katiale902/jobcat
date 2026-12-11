@@ -12,10 +12,16 @@ def test_dealbreaker_is_review_not_verdict():
     assert rows[0]["status"]=="review"
 
 def test_draft_quality_flags_placeholders_and_novel_terms():
-    report=review_draft({"title":"Python analyst","description":"Python SQL"},"Python analyst","Python SQL","Dear team, [Your name]")
+    report=review_draft({"title":"Python analyst","description":"Python SQL"},"Python analyst","Python analyst SQL","Dear team, [Your name]")
     assert "sql" in report["new_terms"]
     assert any("placeholder" in item for item in report["issues"])
-    assert report["draft_coverage"]>report["source_coverage"]
+    assert report["source_coverage"]==67
+    assert report["draft_coverage"]==100
+
+def test_draft_coverage_can_remain_equal_when_terms_are_replaced():
+    report=review_draft({"title":"Python analyst","description":"Python SQL"},"Python analyst","Python SQL","Dear team")
+    assert "sql" in report["new_terms"]
+    assert report["source_coverage"]==report["draft_coverage"]==67
 
 def test_missing_original_is_not_verified():
     report=review_draft({"title":"Analyst"},"","Analyst","Letter")

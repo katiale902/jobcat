@@ -159,6 +159,7 @@ def test_csrf_origin_host_and_headers_protect_local_data(client):
     response = client.get("/")
     assert response.headers["Cache-Control"] == "no-store"
     assert response.headers["Referrer-Policy"] == "same-origin"
+    assert response.headers["X-Robots-Tag"] == "noindex, nofollow"
     assert "frame-ancestors 'none'" in response.headers["Content-Security-Policy"]
 
 

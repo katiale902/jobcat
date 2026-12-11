@@ -256,6 +256,12 @@ def create_app() -> Flask:
             "Referrer-Policy"
         ] = "same-origin"
 
+        # Private, single-account dashboard: keep every page,
+        # the sign-in page included, out of search results.
+        response.headers[
+            "X-Robots-Tag"
+        ] = "noindex, nofollow"
+
         response.headers[
             "Content-Security-Policy"
         ] = (

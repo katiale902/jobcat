@@ -330,3 +330,22 @@ def test_untrusted_job_text_is_html_escaped(client, prepared_job):
     data = client.get(f"/jobs/{job_id}").data
     assert b"<script>alert(1)</script>" not in data
     assert b"&lt;script&gt;" in data
+
+def test_lens_handoff_review_and_save(client):
+    handoff = json.dumps({"schema":"jobcat-lens-handoff-v1","title":"Lens Analyst","company":"Example","url":"https://example.test/lens","description":"PRIVATE_ASSESSMENT"})
+    response = post(client, "/jobs/lens/preview", handoff=handoff)
+    assert response.status_code == 200
+    assert b"PRIVATE_ASSESSMENT" in response.data
+    assert b"Lens Analyst" not in client.get("/jobs").data
+    fields = dict(title="Lens Analyst", company="Example", url="https://example.test/lens")
+    assert post(client, "/jobs/lens/save", **fields).status_code == 400
+    assert post(client, "/jobs/lens/save", confirmation="SAVE", **fields).status_code == 302
+    assert post(client, "/jobs/lens/save", confirmation="SAVE", **fields).status_code == 302
+    with database() as conn:
+        rows = conn.execute("SELECT * FROM jobs WHERE title = ?", ("Lens Analyst",)).fetchall()
+        assert len(rows) == 1 and not rows[0]["description"]
+
+def test_lens_import_rejects_invalid_input(client):
+    for value in ("not JSON", "[]", '{"schema":"wrong"}', json.dumps({"schema":"jobcat-lens-handoff-v1","title":"A","company":"B","url":"javascript:alert(1)"})):
+        assert post(client, "/jobs/lens/preview", handoff=value).status_code == 400
+    assert client.post("/jobs/lens/save", data={"confirmation":"SAVE"}).status_code == 403

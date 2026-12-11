@@ -950,3 +950,7 @@ See [LICENSE](LICENSE) for details.
   <br>
   Discover what comes next.
 </p>
+
+## Jobcat Lens handoff
+
+Paste the exported `jobcat-lens-handoff-v1` JSON in Jobs → Import from Jobcat Lens. Preview and explicitly confirm the job details before saving. The optional unverified assessment is review-only, not stored as original listing evidence. No URL is fetched and no application is submitted. The existing login and CSRF controls apply.

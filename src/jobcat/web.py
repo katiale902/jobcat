@@ -579,6 +579,28 @@ def create_app() -> Flask:
     # QUICK JOB CAPTURE
     # =====================================
 
+    @app.post("/jobs/lens/preview")
+    def lens_preview():
+        from .lens_import import parse_lens_handoff
+        item = parse_lens_handoff(request.form.get("handoff", ""))
+        return render_template("lens_preview.html", item=item)
+
+    @app.post("/jobs/lens/save")
+    def lens_save():
+        from .lens_import import parse_lens_handoff
+        if request.form.get("confirmation") != "SAVE":
+            raise JobcatError("Confirm the reviewed handoff before saving.")
+        item = parse_lens_handoff(json.dumps({
+            "schema": "jobcat-lens-handoff-v1",
+            **{key: request.form.get(key, "") for key in ("title","company","url","description")}
+        }))
+        # Imported assessment is not original listing evidence; keep it out
+        # of the detection engine's description input.
+        job_id, created = add_job(title=item["title"], company=item["company"],
+                                  url=item["url"], source="manual")
+        flash("Job saved." if created else "This job is already saved.")
+        return redirect(url_for("job", job_id=job_id))
+
     @app.post("/jobs/add")
     def add_manual_job():
 

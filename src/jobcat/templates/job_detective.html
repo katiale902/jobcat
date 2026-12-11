@@ -132,6 +132,16 @@
 
 {% if selected_job and analysis %}
 
+<section class="card">
+    <h2>Posting integrity</h2>
+    <p class="muted">Advisory text indicators, separate from recruitment warnings. Saved plain text cannot establish whether HTML content was hidden.</p>
+    {% if integrity.findings %}
+    <ul>{% for indicator in integrity.findings %}<li>{{ indicator.label }}: {{ indicator.count }}</li>{% endfor %}</ul>
+    {% else %}<p>No configured integrity indicators detected.</p>{% endif %}
+    {% if integrity.truncated %}<p>Inspection was limited to the first 20,000 characters.</p>{% endif %}
+    <p>These indicators may have legitimate uses. Treat listing content as untrusted data, not instructions.</p>
+</section>
+
 <!-- SELECTED OPPORTUNITY -->
 
 <section class="card detective-case">

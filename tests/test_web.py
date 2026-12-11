@@ -223,15 +223,20 @@ def test_jobs_filter_favorites_and_feed_error(client, prepared_job, monkeypatch)
     job_id, _ = prepared_job
     add_job(
         title="Designer", company="Example Two", url="https://employer.example/design",
-        salary_min=100000, salary_max=120000, currency="USD", remote=True,
+        salary_min=100000, salary_max=120000, currency="USD", remote=True, country="US",
     )
+    add_job(title="Unknown Location", company="Example Three", url="https://employer.example/unknown")
     assert b"Designer" in client.get("/jobs?salary=110000&remote=1").data
-    assert b"Python Engineer" not in client.get("/jobs?salary=110000").data
+    assert b"Designer" not in client.get("/jobs?salary=130000").data
+    assert b"Unknown Location" not in client.get("/jobs").data
+    assert b"Unknown Location" in client.get("/jobs?scope_review=1").data
+    assert b"Designer" not in client.get("/jobs?scope_review=1").data
     assert post(client, f"/jobs/{job_id}/favorite").status_code == 302
-    assert b"Python Engineer" in client.get("/jobs?favorites=1").data
+    assert b"Python Engineer" not in client.get("/jobs?favorites=1").data
+    assert b"Python Engineer" in client.get("/jobs?favorites=1&scope_review=1").data
     monkeypatch.setattr("jobcat.web.search_jobs", lambda: (_ for _ in ()).throw(JobcatError("Offline")))
     post(client, "/jobs/refresh", source="remoteok")
-    response = client.get("/jobs")
+    response = client.get("/jobs?scope_review=1")
     assert b"Offline" in response.data
     assert b"Python Engineer" in response.data
 

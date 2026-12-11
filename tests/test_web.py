@@ -245,6 +245,22 @@ def test_jobs_filter_favorites_and_feed_error(client, prepared_job, monkeypatch)
     assert b"Python Engineer" in response.data
 
 
+def test_jobs_us_and_review_scope(client):
+    add_job(title="US Job", company="Example", url="https://example.test/us", country="US")
+    add_job(title="Canadian Job", company="Example", url="https://example.test/ca", country="Canada")
+    add_job(title="Unknown Job", company="Example", url="https://example.test/unknown", remote=True)
+
+    us_jobs = client.get("/jobs").data
+    assert b"US Job" in us_jobs
+    assert b"Canadian Job" not in us_jobs
+    assert b"Unknown Job" not in us_jobs
+
+    review_jobs = client.get("/jobs?scope_review=1").data
+    assert b"US Job" not in review_jobs
+    assert b"Canadian Job" in review_jobs
+    assert b"Unknown Job" in review_jobs
+
+
 def test_reminders_export_and_deletion(client, prepared_job):
     job_id, _ = prepared_job
     assert post(client, f"/jobs/{job_id}/interview", notes="Ask about the team").status_code == 302

@@ -958,3 +958,7 @@ Paste the exported `jobcat-lens-handoff-v1` JSON in Jobs → Import from Jobcat 
 ## Posting integrity
 
 Job Detective displays separate advisory text-integrity indicators for saved descriptions, including possible assistant-directed instructions, invisible characters and mixed alphabets. No changes to fraud scoring or archived investigations. Plain text cannot establish hidden HTML. Independent implementation inspired by [AI Job Search posting guard](https://github.com/ai-job-search-dev/ai-job-search/blob/master/tools/posting_guard.py), Copyright (c) 2026 Mads Lorentzen (MIT); no upstream code copied. No AI subscription or network requests required.
+
+## Preference-aware ranking and draft review
+
+Optional ranking of the first 200 filtered saved jobs uses required conflicts, warnings requiring review, unknown required conditions, then resume keyword coverage. No automatic rejection; pay period, remote eligibility and hours remain unknown unless independently confirmed. The individual job view shows preference clues and draft text quality checks against its original resume, including placeholders, new terms and contact-text indicators. These are not ATS certification, PDF layout inspection or claim verification. Human approval is unchanged. Inspired by AI Job Search's fit and reviewer workflow; independent implementation.

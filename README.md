@@ -954,3 +954,7 @@ See [LICENSE](LICENSE) for details.
 ## Jobcat Lens handoff
 
 Paste the exported `jobcat-lens-handoff-v1` JSON in Jobs → Import from Jobcat Lens. Preview and explicitly confirm the job details before saving. The optional unverified assessment is review-only, not stored as original listing evidence. No URL is fetched and no application is submitted. The existing login and CSRF controls apply.
+
+## Posting integrity
+
+Job Detective displays separate advisory text-integrity indicators for saved descriptions, including possible assistant-directed instructions, invisible characters and mixed alphabets. No changes to fraud scoring or archived investigations. Plain text cannot establish hidden HTML. Independent implementation inspired by [AI Job Search posting guard](https://github.com/ai-job-search-dev/ai-job-search/blob/master/tools/posting_guard.py), Copyright (c) 2026 Mads Lorentzen (MIT); no upstream code copied. No AI subscription or network requests required.

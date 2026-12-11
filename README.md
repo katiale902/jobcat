@@ -966,3 +966,15 @@ Optional ranking of the first 200 filtered saved jobs uses required conflicts, w
 ## US employment market
 
 English and US jobs are the initial scope. The jobs browser defaults to explicitly US-labeled records; a separate review filter preserves unknown and outside-market records. No geographic risk penalty. Job Detective includes descriptive contact and link indicators inspired by ScamShield. See [US market and ML research gates](docs/US_MARKET_ML.md).
+
+## Recruiter phone intelligence
+
+Local masked North American phone-format clues in Job Detective, explicit US eligibility confirmation for manual capture and city/state abbreviation recognition. Phone format does not verify assignment, identity, location or reputation. No external lookups. Existing non-US/unknown records remain accessible in the review filter. Independent implementation inspired by PhoneInfoga; no GPL source copied.
+
+### Dataset audit tooling
+
+Offline `python scripts/audit_us_dataset.py /path/to/raw_emscad.csv` reports US-labeled rows, exact duplicates, label conflicts and unique class counts. No training dataset or model bundled; real-data evaluation remains pending.
+
+### Experimental US text classifier
+
+Run `python scripts/train_us_model.py /path/to/raw_emscad.csv` after dataset licensing and audit. Offline standard-library baseline with deterministic grouped train/validation/test splits, validation-only threshold selection, and held-out rules/model/combined metrics. Not deployed; no model artifact or private dataset bundled. See [ML research gates](docs/US_MARKET_ML.md).

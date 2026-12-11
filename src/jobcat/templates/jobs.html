@@ -29,5 +29,6 @@
 <label for="url">Application URL</label><input id="url" name="url" type="url" required>
 <label for="location">Location</label><input id="location" name="location">
 <label for="description">Description</label><textarea id="description" name="description" rows="5"></textarea>
-<label class="check"><input name="remote" type="checkbox" value="1"> Remote</label><button>Save job</button></form></details>
+<label class="check"><input name="remote" type="checkbox" value="1"> Remote</label><label class="check"><input type="checkbox" name="us_confirmed" value="1"> I confirmed this opportunity is US-based or explicitly US-eligible</label><button>Save job</button></form></details>
+<details class="section card"><summary>Import from Jobcat Lens</summary><form method="post" action="{{ url_for('lens_preview') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label for="lens-handoff">Handoff JSON</label><textarea id="lens-handoff" name="handoff" maxlength="65536" required></textarea><button>Preview import</button></form></details>
 {% endblock %}

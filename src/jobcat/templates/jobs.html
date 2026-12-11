@@ -16,12 +16,12 @@
   <label>Minimum salary<input name="salary" type="number" min="0" value="{{ request.args.get('salary', '') }}" placeholder="Annual amount"></label>
   <label class="check"><input type="checkbox" name="remote" value="1" {% if request.args.get('remote') %}checked{% endif %}> Remote only</label>
   <label class="check"><input type="checkbox" name="favorites" value="1" {% if request.args.get('favorites') %}checked{% endif %}> Favorites only</label>
-  <button>Filter jobs</button><a href="{{ url_for('jobs') }}">Clear</a>
+  <label class="check"><input type="checkbox" name="rank" value="1" {% if ranked %}checked{% endif %}> Order by preference review and keyword coverage (first 200 matches)</label><button>Filter jobs</button><a href="{{ url_for('jobs') }}">Clear</a>
 </form>
 <p class="muted">{{ jobs|length }} saved {{ 'job' if jobs|length == 1 else 'jobs' }} · Salary filters exclude listings without salary data; currencies may differ.</p>
 <div class="job-list">{% for job in jobs %}
 <article class="card job-card"><div><p class="eyebrow">{{ 'REMOTE' if job.remote else 'LOCATION NOT SPECIFIED' }} · {{ job.location or job.country or 'Location unspecified' }}</p>
-<h2><a href="{{ url_for('job', job_id=job.id) }}">{{ job.title }}</a></h2><p>{{ job.company }}{% if job.experience %} · {{ job.experience }}{% endif %}</p>
+{% if ranked %}<p class="muted">Required conflicts: {{ ranking[job.id].key[0] }} · Warnings to review: {{ ranking[job.id].key[1] }} · Unknown required conditions: {{ ranking[job.id].key[2] }} · Keyword coverage: {{ ranking[job.id].coverage if ranking[job.id].coverage is not none else "unknown" }}</p>{% endif %}<h2><a href="{{ url_for('job', job_id=job.id) }}">{{ job.title }}</a></h2><p>{{ job.company }}{% if job.experience %} · {{ job.experience }}{% endif %}</p>
 <small>{% if job.salary_min or job.salary_max %}{{ job.currency or 'Salary' }} {{ job.salary_min or '?' }} – {{ job.salary_max or '?' }}{% else %}Salary not provided{% endif %} · Source: {{ 'Remote OK' if job.source == 'https://remoteok.com/api' else job.source }}</small>
 {% if job.source_url %}<p><a href="{{ job.source_url }}" target="_blank" rel="noopener noreferrer">Source listing ↗</a></p>{% endif %}</div>
 <form method="post" action="{{ url_for('favorite', job_id=job.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="quiet" aria-label="{{ 'Remove favorite' if job.favorite else 'Add favorite' }}">{{ '★ Favorited' if job.favorite else '☆ Favorite' }}</button></form></article>

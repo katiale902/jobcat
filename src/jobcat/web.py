@@ -25,6 +25,9 @@ from .jobs import (
     delete_job, get_job, search_jobs,
 )
 from .matching import match_job
+from .fit_review import evaluate_fit, rank_key
+from .draft_quality import review_draft
+from .preference_store import load_preferences
 from .detective_web import detective_bp
 from .comparison_web import comparison_bp
 from .discovery_web import discovery_bp
@@ -528,9 +531,27 @@ def create_app() -> Flask:
 
             filtered.append(job)
 
+        ranked = request.args.get("rank") == "1"
+        ranking = {}
+        if ranked:
+            preferences = load_preferences()
+            try:
+                resume = get_resume()
+            except JobcatError:
+                resume = None
+            for item in filtered[:200]:
+                rows = evaluate_fit(item, item, preferences)
+                try:
+                    coverage = match_job(item, resume["content"]).score if resume else None
+                except JobcatError:
+                    coverage = None
+                ranking[item["id"]] = {"rows": rows, "coverage": coverage, "key": rank_key(rows, coverage)}
+            filtered = sorted(filtered[:200], key=lambda item: ranking[item["id"]]["key"])
         return render_template(
             "jobs.html",
             jobs=filtered,
+            ranking=ranking,
+            ranked=ranked,
         )
 
     @app.post("/jobs/refresh")
@@ -995,8 +1016,18 @@ def create_app() -> Flask:
                 (job_id,),
             ))
 
+        fit = evaluate_fit(job_row, detail, load_preferences())
+        quality = None
+        if application:
+            try:
+                original_resume = get_resume(application["resume_id"])["content"]
+            except JobcatError:
+                original_resume = ""
+            quality = review_draft(job_row, original_resume, application["tailored_resume"], application["cover_letter"])
         return render_template(
             "job.html",
+            fit=fit,
+            quality=quality,
             job=job_row,
             result=result,
             application=application,

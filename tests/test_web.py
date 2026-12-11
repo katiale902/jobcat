@@ -219,11 +219,14 @@ def test_legacy_interview_cannot_be_moved_to_applied_without_confirmation(client
     assert get_application(job_id)["status"] == "interview"
 
 
-def test_jobs_filter_favorites_and_feed_error(client, prepared_job, monkeypatch):
-    job_id, _ = prepared_job
+def test_jobs_filter_favorites_and_feed_error(client, monkeypatch):
+    job_id, _ = add_job(
+        title="Python Engineer", company="Example Co",
+        url="https://employer.example/jobs/python", country="US",
+    )
     add_job(
         title="Designer", company="Example Two", url="https://employer.example/design",
-        salary_min=100000, salary_max=120000, currency="USD", remote=True,
+        salary_min=100000, salary_max=120000, currency="USD", remote=True, country="US",
     )
     assert b"Designer" in client.get("/jobs?salary=110000&remote=1").data
     assert b"Python Engineer" not in client.get("/jobs?salary=110000").data
@@ -234,6 +237,22 @@ def test_jobs_filter_favorites_and_feed_error(client, prepared_job, monkeypatch)
     response = client.get("/jobs")
     assert b"Offline" in response.data
     assert b"Python Engineer" in response.data
+
+
+def test_jobs_us_and_review_scope(client):
+    add_job(title="US Job", company="Example", url="https://example.test/us", country="US")
+    add_job(title="Canadian Job", company="Example", url="https://example.test/ca", country="Canada")
+    add_job(title="Unknown Job", company="Example", url="https://example.test/unknown", remote=True)
+
+    us_jobs = client.get("/jobs").data
+    assert b"US Job" in us_jobs
+    assert b"Canadian Job" not in us_jobs
+    assert b"Unknown Job" not in us_jobs
+
+    review_jobs = client.get("/jobs?scope_review=1").data
+    assert b"US Job" not in review_jobs
+    assert b"Canadian Job" in review_jobs
+    assert b"Unknown Job" in review_jobs
 
 
 def test_reminders_export_and_deletion(client, prepared_job):

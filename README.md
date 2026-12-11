@@ -966,3 +966,7 @@ Optional ranking of the first 200 filtered saved jobs uses required conflicts, w
 ## US employment market
 
 English and US jobs are the initial scope. The jobs browser defaults to explicitly US-labeled records; a separate review filter preserves unknown and outside-market records. No geographic risk penalty. Job Detective includes descriptive contact and link indicators inspired by ScamShield. See [US market and ML research gates](docs/US_MARKET_ML.md).
+
+## Recruiter phone intelligence
+
+Local masked North American phone-format clues in Job Detective, explicit US eligibility confirmation for manual capture and city/state abbreviation recognition. Phone format does not verify assignment, identity, location or reputation. No external lookups. Existing non-US/unknown records remain accessible in the review filter. Independent implementation inspired by PhoneInfoga; no GPL source copied.

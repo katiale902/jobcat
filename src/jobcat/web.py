@@ -659,6 +659,7 @@ def create_app() -> Flask:
                 "location", ""
             ).strip(),
             remote=bool(request.form.get("remote")),
+            country="US" if request.form.get("us_confirmed") == "1" else "",
         )
 
         flash(

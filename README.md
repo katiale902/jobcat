@@ -962,3 +962,7 @@ Job Detective displays separate advisory text-integrity indicators for saved des
 ## Preference-aware ranking and draft review
 
 Optional ranking of the first 200 filtered saved jobs uses required conflicts, warnings requiring review, unknown required conditions, then resume keyword coverage. No automatic rejection; pay period, remote eligibility and hours remain unknown unless independently confirmed. The individual job view shows preference clues and draft text quality checks against its original resume, including placeholders, new terms and contact-text indicators. These are not ATS certification, PDF layout inspection or claim verification. Human approval is unchanged. Inspired by AI Job Search's fit and reviewer workflow; independent implementation.
+
+## US employment market
+
+English and US jobs are the initial scope. The jobs browser defaults to explicitly US-labeled records; a separate review filter preserves unknown and outside-market records. No geographic risk penalty. Job Detective includes descriptive contact and link indicators inspired by ScamShield. See [US market and ML research gates](docs/US_MARKET_ML.md).

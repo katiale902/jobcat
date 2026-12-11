@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Review Lens import{% endblock %}
+{% block content %}
+<section class="card"><h1>Review Jobcat Lens handoff</h1>
+<p>Verify the application URL independently. No employer or listing has been verified. Nothing has been saved yet.</p>
+<form method="post" action="{{ url_for('lens_save') }}" class="form">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Job title<input name="title" maxlength="160" value="{{ item.title }}" required></label>
+<label>Employer<input name="company" maxlength="160" value="{{ item.company }}" required></label>
+<label>Application URL<input name="url" type="url" maxlength="2048" value="{{ item.url }}" required></label>
+{% if item.description %}<details><summary>Unverified Lens assessment (review only)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ item.description }}</pre></details>{% endif %}
+<p>The assessment is not saved as a job description. Add the original listing separately before using Job Detective.</p>
+<label class="check"><input type="checkbox" name="confirmation" value="SAVE" required> I reviewed these fields and want to save this opportunity.</label>
+<button>Save reviewed opportunity</button><a href="{{ url_for('jobs') }}">Cancel</a></form></section>
+{% endblock %}

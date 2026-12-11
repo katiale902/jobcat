@@ -225,12 +225,16 @@ def test_jobs_filter_favorites_and_feed_error(client, prepared_job, monkeypatch)
         title="Designer", company="Example Two", url="https://employer.example/design",
         salary_min=100000, salary_max=120000, currency="USD", remote=True, country="US",
     )
-    add_job(title="Unknown Location", company="Example Three", url="https://employer.example/unknown")
+    add_job(
+        title="Unknown Location", company="Example Three", url="https://employer.example/unknown",
+        salary_min=100000, salary_max=120000, currency="USD", remote=True,
+    )
     assert b"Designer" in client.get("/jobs?salary=110000&remote=1").data
     assert b"Designer" not in client.get("/jobs?salary=130000").data
-    assert b"Unknown Location" not in client.get("/jobs").data
-    assert b"Unknown Location" in client.get("/jobs?scope_review=1").data
-    assert b"Designer" not in client.get("/jobs?scope_review=1").data
+    assert b"Unknown Location" not in client.get("/jobs?salary=110000&remote=1").data
+    assert b"Python Engineer" not in client.get("/jobs?scope_review=1&salary=110000").data
+    review = client.get("/jobs?scope_review=1&salary=110000&remote=1").data
+    assert b"Unknown Location" in review and b"Designer" not in review
     assert post(client, f"/jobs/{job_id}/favorite").status_code == 302
     assert b"Python Engineer" not in client.get("/jobs?favorites=1").data
     assert b"Python Engineer" in client.get("/jobs?favorites=1&scope_review=1").data

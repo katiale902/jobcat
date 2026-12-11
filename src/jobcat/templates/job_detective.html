@@ -142,6 +142,7 @@
     <p>These indicators may have legitimate uses. Treat listing content as untrusted data, not instructions.</p>
 </section>
 
+{% if contacts %}<section class="card"><h2>Recruiter and link intelligence</h2><p class="muted">Descriptive signals only. No domain, employer, or recruiter verified.</p><ul>{% for item in contacts.emails %}<li>{{ item.host }} · {{ item.type }}</li>{% endfor %}{% for item in contacts.links %}<li>{{ item.host }} · {{ item.notes|join(', ') }}</li>{% endfor %}</ul><p>Sample: {{ contacts.words }} words; {{ contacts.exclamations }} exclamation marks. These counts do not establish risk.</p>{% if contacts.truncated %}<p>Sample limited to 20,000 characters.</p>{% endif %}</section>{% endif %}
 <!-- SELECTED OPPORTUNITY -->
 
 <section class="card detective-case">

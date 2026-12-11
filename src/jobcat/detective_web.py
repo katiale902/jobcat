@@ -14,6 +14,7 @@ from .database import database
 from .jobs import JobcatError
 from .job_detective import analyze_job
 from .posting_integrity import inspect_text
+from .contact_intelligence import inspect_contacts
 
 from .investigation_store import (
     save_investigation,
@@ -149,6 +150,7 @@ def dashboard():
         analysis=analysis,
         investigation=investigation,
         history=history,
+        contacts=inspect_contacts(selected_job.get('description') or '') if selected_job else None,
         integrity=inspect_text(selected_job.get('description') or '') if selected_job else None,
     )
 

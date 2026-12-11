@@ -1,17 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Jobs<details class="section card"><summary><strong>Import from Jobcat Lens</strong></summary>
-<p>Open your exported JSON file and paste its contents below. Review before saving. The assessment is displayed for review only, not stored as original listing evidence.</p>
-<form method="post" action="{{ url_for('lens_preview') }}" class="form">
-<input type="hidden" name="csrf_token" value="{{ csrf }}">
-<label for="lens-handoff">Handoff JSON</label><textarea id="lens-handoff" name="handoff" rows="6" maxlength="65536" required></textarea>
-<button>Preview import</button></form></details>
-{% endblock %}
+{% block title %}Jobs{% endblock %}
 {% block content %}
-<div class="section-heading"><div><p class="eyebrow">FIND YOUR FIT</p><h1>Explore opportunities</h1><p>Genuine listings from the sources you choose. Verify eligibility and links before applying.</p></div>
+<div class="section-heading"><div><p class="eyebrow">FIND YOUR FIT</p><h1>Explore opportunities</h1><p>US employment opportunities from your selected sources. Verify eligibility and links before applying.</p></div>
 <form method="post" action="{{ url_for('refresh_jobs') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button name="source" value="remoteok">Refresh Remote OK</button></form></div>
 <form class="card filters" method="get">
   <label>Keywords<input name="q" value="{{ request.args.get('q', '') }}" placeholder="Role, skill, company"></label>
-  <label>Location<input name="location" value="{{ request.args.get('location', '') }}" placeholder="Country or region"></label>
+  <label class="check"><input type="checkbox" name="scope_review" value="1" {% if review_scope %}checked{% endif %}> Review saved listings outside or without established US scope</label>
+  <label>Location<input name="location" value="{{ request.args.get('location', '') }}" placeholder="US city or state"></label>
   <label>Experience<input name="experience" value="{{ request.args.get('experience', '') }}" placeholder="e.g. senior"></label>
   <label>Minimum salary<input name="salary" type="number" min="0" value="{{ request.args.get('salary', '') }}" placeholder="Annual amount"></label>
   <label class="check"><input type="checkbox" name="remote" value="1" {% if request.args.get('remote') %}checked{% endif %}> Remote only</label>

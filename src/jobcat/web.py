@@ -483,9 +483,15 @@ def create_app() -> Flask:
                 "non-negative whole number."
             )
 
+        from .us_market import market_status
         filtered = []
-
+        review_scope = request.args.get("scope_review") == "1"
         for job in _rows():
+            scope = market_status(job["country"], job["location"])
+            if scope != "us" and not review_scope:
+                continue
+            if review_scope and scope == "us":
+                continue
 
             searchable = (
                 job["title"] + " "
@@ -552,6 +558,7 @@ def create_app() -> Flask:
             jobs=filtered,
             ranking=ranking,
             ranked=ranked,
+            review_scope=review_scope,
         )
 
     @app.post("/jobs/refresh")

@@ -970,3 +970,7 @@ English and US jobs are the initial scope. The jobs browser defaults to explicit
 ## Recruiter phone intelligence
 
 Local masked North American phone-format clues in Job Detective, explicit US eligibility confirmation for manual capture and city/state abbreviation recognition. Phone format does not verify assignment, identity, location or reputation. No external lookups. Existing non-US/unknown records remain accessible in the review filter. Independent implementation inspired by PhoneInfoga; no GPL source copied.
+
+### Dataset audit tooling
+
+Offline `python scripts/audit_us_dataset.py /path/to/raw_emscad.csv` reports US-labeled rows, exact duplicates, label conflicts and unique class counts. No training dataset or model bundled; real-data evaluation remains pending.

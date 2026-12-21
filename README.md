@@ -981,3 +981,7 @@ Run `python scripts/train_us_model.py /path/to/raw_emscad.csv` after dataset lic
 
 ## Optional support packet
 After installing Jobcat, run `python -m jobcat.support_packet technical` (or `feedback`). Copy the JSON into a private file for manual GhostOffice import. The tool reads no resume, listing, URL, application or account data, and sends nothing.
+
+## Design standard
+
+See [DESIGN.md](DESIGN.md) for the project-specific visual contract and [portfolio UI/UX workflow](.agents/skills/portfolio-ui-ux/SKILL.md) for interface changes and review.

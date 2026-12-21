@@ -21,3 +21,7 @@ description: Apply project-specific DESIGN.md and UI/UX Pro Max principles to ne
 ## New projects
 
 Copy this skill and the starter DESIGN.md structure into a new repository, add the AGENTS.md trigger, replace sample direction with the actual approved product direction, and link DESIGN.md in the README. Use the existing stack and document unresolved choices rather than inventing tokens.
+
+## Third design pillar: Taste Skill
+
+Read [portfolio-taste](../portfolio-taste/SKILL.md) for frontend art direction, responsive visual critique and interface copy (including copy-only work). Use it with UI/UX Pro Max for research and DESIGN.md as the brand authority. Follow existing product-specific guidance first. The local adaptation does not require the external kit.
